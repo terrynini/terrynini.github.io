@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { aboutId, packAbout } from './about.mjs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { compileSync } from '@mdx-js/mdx';
@@ -64,7 +65,8 @@ export function read(id, snapshot) {
   const archive=guard(history(id));
   const versions=entries(archive).sort().reverse();
   if(snapshot) check(versions.includes(snapshot),'Unknown backup.');
-  const {meta,body}=unpack(snapshot?optional(archive+'/'+snapshot):original);
+  const source=snapshot?optional(archive+'/'+snapshot):original;
+  const {meta,body}=id===aboutId?{meta:{title:'About'},body:source}:unpack(source);
   return {id,version:version(original),meta,body,history:versions};
 }
 function validateLinks(id,meta) {
@@ -89,6 +91,10 @@ export function prepare(doc, publish=false, preview=false) {
   const {file,type}=identify(id);
   const original=optional(guard(file));
   check(version(original)===doc.version,'File changed on disk. Review your edits before reloading.');
+  if(id===aboutId){
+    check(original&&!publish,'Use Save to update the About page.');
+    return {raw:packAbout(body,original,preview),original,outId:id,outFile:file,live:true};
+  }
   check(typeof body==='string' && (typeof meta.title==='string'||(type==='note'&&meta.title==null)) && Number.isFinite(Date.parse(meta.publishDate)),'Check title and publication date.');
   if (type==='note') {
     check(typeof (meta.draft??false)==='boolean','Invalid draft setting.');
@@ -110,7 +116,13 @@ export function prepare(doc, publish=false, preview=false) {
 }
 
 export function stagedFiles(id, outId, body) {
-  return entries(guard(pending(id))).filter(name=>body.includes(reference(id,name))).map(name=>({
+  let used=ref=>body.includes(ref);
+  if(id===aboutId){
+    const {profile,images}=JSON.parse(body);
+    const sources=new Set([profile.avatar,...images.map(i=>i.src)]);
+    used=ref=>sources.has(ref);
+  }
+  return entries(guard(pending(id))).filter(name=>used(reference(id,name))).map(name=>({
     from: pending(id)+'/'+name, to:guard(directory(outId,name)+'/'+leaf(name))
   }));
 }
@@ -146,11 +158,12 @@ export function save(doc, publish) {
   for(const {from,to} of stagedFiles(id,outId,body)) if(live||isImage(to)&&id.startsWith('note/')) fs.unlinkSync(from);
   return read(outId);
 }
-export const reference=(id,name)=>isImage(name) ? (id.startsWith('note/')?'./images/':'./')+name : '/files/'+name;
+export const reference=(id,name)=>id===aboutId ? '/images/about/'+name : isImage(name) ? (id.startsWith('note/')?'./images/':'./')+name : '/files/'+name;
 export function upload(id, original, data) {
   identify(id);
   check(data.length,'Empty upload.');
   const name=uploadName(original);
+  if(id===aboutId)check(isImage(name),'Choose a PNG, JPEG, GIF, WebP or AVIF image.');
   const suffix=path.extname(name);
   const dir=guard(pending(id));
   mkdir(dir);

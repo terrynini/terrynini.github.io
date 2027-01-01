@@ -1,3 +1,4 @@
+import { aboutFile, aboutId } from './about.mjs';
 import { parse } from 'yaml';
 import { createHash } from 'node:crypto';
 import { basename, extname } from 'node:path';
@@ -7,7 +8,7 @@ export const layout = '../../layouts/ArticleLayout.astro';
 export const slugify = title => title.trim().replace(/[\s!"#$%&'()*+,\-./:;<=>?@\[\\\]^_`{|}~]+/g, '-').replace(/-+$/, '');
 export const notes = 'src/notes', posts = 'src/pages/posts', local = '.nini-studio';
 export const directories = { note: notes, post: posts, draft: local + '/drafts' };
-export const ext = type => type === 'note' ? '.md' : '.mdx';
+export const ext = type => type === 'page' ? '.json' : type === 'note' ? '.md' : '.mdx';
 export function check(ok, message) { if (!ok) throw new Error(message); }
 export function leaf(value) {
   check(typeof value === 'string' && value === basename(value) && value.length <= 180 &&
@@ -16,6 +17,7 @@ export function leaf(value) {
   return value;
 }
 export function identify(id) {
+  if(id===aboutId)return {type:'page',name:'about',file:aboutFile};
   const [type, name, ...more] = id.split('/');
   check(!more.length && Object.hasOwn(directories, type), 'Unknown type.');
   leaf(name);
@@ -60,7 +62,7 @@ export function pack(original, meta, body, type) {
 
 export const isImage = name => /\.(?:png|jpg|jpeg|gif|avif|webp)$/i.test(name);
 export const isVideo = name => /\.(?:mp4|webm|mov)$/i.test(name);
-export const directory = (id, name) => !isImage(name) ? 'public/files' :
+export const directory = (id, name) => id===aboutId ? 'public/images/about' : !isImage(name) ? 'public/files' :
   id.startsWith('note/') ? 'src/notes/images' : 'src/assets/' + identify(id).name;
 export function uploadName(name) {
   const ext = extname(leaf(name)).toLowerCase();

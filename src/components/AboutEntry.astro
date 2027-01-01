@@ -1,0 +1,15 @@
+---
+interface Props {
+  label: string;
+  url: string;
+  detail?: string;
+  separator?: string;
+}
+const { label, url, detail, separator } = Astro.props;
+const join = separator === 'comma' ? ', ' : separator === 'colon' ? ': ' : ' ';
+// Allow the two inline styles used in the existing tables. Astro escapes the text.
+const parts = (text: string) => text.split(/(\*\*[^*]+\*\*|~~[^~]+~~)/g);
+const Tag = url ? 'a' : Fragment;
+const link = url ? {href: url, target: '_blank', rel: 'noopener noreferrer'} : {};
+---
+<Tag {...link}>{parts(label).map((s, i) => i % 2 === 0 ? s : s.startsWith('**') ? <strong>{s.slice(2,-2)}</strong> : <del>{s.slice(2,-2)}</del>)}</Tag>{detail && join}{detail && parts(detail).map((s, i) => i % 2 === 0 ? s : s.startsWith('**') ? <strong>{s.slice(2,-2)}</strong> : <del>{s.slice(2,-2)}</del>)}

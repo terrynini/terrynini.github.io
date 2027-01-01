@@ -65,7 +65,8 @@ export async function preview(doc) {
   fs.writeFileSync(target,raw);
   if(!ready) ready=start();
   const port=await ready;
-  const url='http://127.0.0.1:'+port+'/'+(type==='note'?'notes/':'posts/')+encodeURIComponent(name)+'/';
+  const route=type==='page'?'about/':(type==='note'?'notes/':'posts/')+encodeURIComponent(name)+'/';
+  const url='http://127.0.0.1:'+port+'/'+route;
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   // The Astro watcher can still be registering a new route on slower disks.
   if(isNew) {
@@ -85,6 +86,7 @@ export function saved(doc) {
   const {file,type,name}=identify(doc.id);
   if(type!=='draft') {
     mirror(file);
+    if(type==='page'){mirror('public/images/about');return;}
     mirror(type==='note'?'src/notes/images':'src/assets/'+name);
     mirror('public/files');
   }

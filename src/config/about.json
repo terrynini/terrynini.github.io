@@ -1,0 +1,630 @@
+{
+  "profile": {
+    "name": "NiNi",
+    "fullName": "TingYu Chen",
+    "avatar": "//avatars2.githubusercontent.com/u/15998206",
+    "x": "terrynini38514",
+    "hackerone": "https://hackerone.com/terrynini38514",
+    "bugcrowd": "https://bugcrowd.com/h/terrynini38514",
+    "bio": ""
+  },
+  "research": [
+    {
+      "heading": "Vulnerability Reports (Global)",
+      "entries": [
+        {
+          "label": "CVE-2026-43663",
+          "url": "https://support.apple.com/en-us/127594#:~:text=HexRabbit%20(@h3xr4bb1t)%20and%20NiNi%20(@terrynini38514)%20of%20DEVCORE%20Research%20Team",
+          "description": "Apple Safari Renderer Compromise Vulnerability"
+        },
+        {
+          "label": "AWS VDP",
+          "url": "https://hackerone.com/reports/3738654",
+          "description": "Firecracker Out-of-bounds Read/Write Vulnerability"
+        },
+        {
+          "label": "CVE-2026-21957",
+          "url": "https://www.zerodayinitiative.com/advisories/ZDI-26-102/",
+          "description": "Oracle VirtualBox Guest-to-Host Escape"
+        },
+        {
+          "label": "CVE-2025-2233",
+          "url": "https://www.zerodayinitiative.com/advisories/ZDI-25-127/",
+          "description": "Samsung SmartThings Auth Bypass"
+        },
+        {
+          "label": "CVE-2024-48958",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-48958",
+          "description": "Libarchive OOB Read"
+        },
+        {
+          "label": "CVE-2024-48957",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-48957",
+          "description": "Libarchive OOB Read"
+        },
+        {
+          "label": "CVE-2024-38165",
+          "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2024-38165",
+          "description": "Patch Bypassing of CVE-2024-26185"
+        },
+        {
+          "label": "CVE-2024-26256",
+          "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2024-26256",
+          "description": "Libarchive Remote Code Execution"
+        },
+        {
+          "label": "CVE-2024-26185",
+          "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2024-26185",
+          "description": "Windows Compressed Folder Tampering"
+        },
+        {
+          "label": "CVE-2024-30370",
+          "url": "https://www.rarlab.com/rarnew.htm#27.%20Busgs%20fixed",
+          "description": "WinRAR MotW bypass. Orange's work ,I actually do nothing"
+        },
+        {
+          "label": "CVE-2023-32154",
+          "url": "https://www.zerodayinitiative.com/advisories/ZDI-23-710/",
+          "description": "RCE, pre-auth WAN RCE of MikroTik RouterOS"
+        },
+        {
+          "label": "CVE-2022-46308",
+          "url": "https://www.twcert.org.tw/tw/cp-132-7100-7a15c-1.html",
+          "description": "BAC, able to update/remove all users"
+        },
+        {
+          "label": "CVE-2022-46307",
+          "url": "https://www.twcert.org.tw/tw/cp-132-7099-e8897-1.html",
+          "description": "BAC, able to control door remotely"
+        },
+        {
+          "label": "~~CVE-2021-3648~~ (duplicated QQ)",
+          "url": "",
+          "description": "nm-new, CWE-835 Infinite Loop"
+        }
+      ]
+    },
+    {
+      "heading": "Vulnerability Reports (Taiwan)",
+      "entries": [
+        {
+          "label": "ZD-2023-00191",
+          "url": "https://zeroday.hitcon.org/vulnerability/ZD-2023-00191",
+          "description": "買動漫，可透過 Line 帳號惡意綁定他人帳號"
+        },
+        {
+          "label": "ZD-2023-00190",
+          "url": "https://zeroday.hitcon.org/vulnerability/ZD-2023-00190",
+          "description": "買動漫 Open Redirect"
+        },
+        {
+          "label": "ZD-2022-00909",
+          "url": "https://zeroday.hitcon.org/vulnerability/ZD-2022-00909",
+          "description": "陳寗嚴選購物網站除錯日誌外洩"
+        },
+        {
+          "label": "ZD-2022-00471",
+          "url": "https://zeroday.hitcon.org/vulnerability/ZD-2022-00471",
+          "description": "Phison 公司網頁原始碼外洩"
+        },
+        {
+          "label": "ZD-2021-00727",
+          "url": "https://zeroday.hitcon.org/vulnerability/ZD-2021-00727",
+          "description": "陽明交通大學資電亥客與安全碩士學位學程系所首頁原始碼外洩"
+        },
+        {
+          "label": "ZD-2020-00737",
+          "url": "https://zeroday.hitcon.org/vulnerability/ZD-2020-00737",
+          "description": "中央大學學務處大一週會網頁已有後門"
+        },
+        {
+          "label": "ZD-2020-00342",
+          "url": "https://zeroday.hitcon.org/vulnerability/ZD-2020-00342",
+          "description": "中央大學服務學習網 SQL injection"
+        }
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "role": "Senior Security Researcher",
+      "company": "DEVCORE",
+      "url": "https://devco.re/",
+      "date": "Jan. 2026 - PRESENT"
+    },
+    {
+      "role": "Security Researcher",
+      "company": "DEVCORE",
+      "url": "https://devco.re/",
+      "date": "May. 2022 - Dec. 2025"
+    },
+    {
+      "role": "Information Technology Intern",
+      "company": "Mediatek",
+      "url": "https://www.mediatek.com/",
+      "date": "Jul. 2019 - Aug. 2019"
+    },
+    {
+      "role": "Part-time MIS, Health Center",
+      "company": "NCU",
+      "url": "https://www.ncu.edu.tw/en",
+      "date": "Jan. 2016 - Jun. 2019"
+    },
+    {
+      "role": "Part-time MIS, Network Systems Division, Computer Center",
+      "company": "NCU",
+      "url": "https://www.ncu.edu.tw/en",
+      "date": "Jan. 2016 - Jun. 2017"
+    }
+  ],
+  "talks": [
+    {
+      "label": "OffensiveCon 2026",
+      "url": "https://www.offensivecon.org/agenda/2026/",
+      "separator": "space",
+      "detail": "Pedal to the Metal: Accelerating to the Host via VirtualBox VMSVGA",
+      "date": "May. 16, 2026"
+    },
+    {
+      "label": "Hardwear.io NL 2025",
+      "url": "https://hardwear.io/netherlands-2025/speakers/tingyu-chen.php",
+      "separator": "space",
+      "detail": "Hacking to the Gate(way): Take Over Samsung SmartThings with a Single API Call",
+      "date": "Nov. 21, 2025"
+    },
+    {
+      "label": "HITCON 2025",
+      "url": "https://hitcon.org/2025/zh-TW/agenda/f7d2c779-86b1-45b7-b114-3a63dc067552/",
+      "separator": "space",
+      "detail": "只需一次 API 呼叫的致命一擊：從硬體逆向到突破保護機制的精準攻擊",
+      "date": "Aug. 15, 2025"
+    },
+    {
+      "label": "DEVCORE CONF 2025",
+      "url": "https://conf.devco.re/2025/agenda/",
+      "separator": "space",
+      "detail": "只需一次 API 呼叫的致命一擊：從硬體逆向到突破保護機制的精準攻擊",
+      "date": "Mar. 15, 2025"
+    },
+    {
+      "label": "SITCON 2025",
+      "url": "https://sitcon.org/2025/agenda/25cbbc/",
+      "separator": "space",
+      "detail": "獨自升級的駭客：自由之路從框架開始",
+      "date": "Mar. 8, 2025"
+    },
+    {
+      "label": "CCC 38C3",
+      "url": "https://fahrplan.events.ccc.de/congress/2024/fahrplan/talk/YLNEYH/",
+      "separator": "space",
+      "detail": "From Convenience to Contagion: The Libarchive Vulnerabilities Lurking in Windows 11",
+      "date": "Dec. 30, 2024"
+    },
+    {
+      "label": "HITCON 2024",
+      "url": "https://hitcon.org/2024/CMT/agenda/5810ac11-caa8-4b1c-9ec0-873337747c4b/",
+      "separator": "space",
+      "detail": "全境擴散：從 Windows 11 到 libarchive 的深層威脅與全面影響",
+      "date": "Aug. 23, 2023"
+    },
+    {
+      "label": "Hexacon 2023",
+      "url": "https://2023.hexacon.fr/conference/speakers/#MikroTik",
+      "separator": "colon",
+      "detail": "A Comprehensive Review on the Less-Traveled Road: 9 Years of Overlooked MikroTik Pre-Auth RCE",
+      "date": "Oct. 13, 2023"
+    },
+    {
+      "label": "RomHack 2023",
+      "url": "https://romhack.io/romhack-conference-2023-agenda/",
+      "separator": "colon",
+      "detail": "A Comprehensive Review on the Less-Traveled Road: 9 Years of Overlooked MikroTik Pre-Auth RCE",
+      "date": "Sep. 16, 2023"
+    },
+    {
+      "label": "HITCON 2023",
+      "url": "https://hitcon.org/2023/CMT/agenda/955624ba-fca7-4a52-91a3-30ac4c742807/",
+      "separator": "colon",
+      "detail": "入無人之徑：於 MikroTik 蟄伏九載的 Pre-Auth RCE",
+      "date": "Aug. 18, 2023"
+    },
+    {
+      "label": "DEFCON 2023",
+      "url": "https://forum.defcon.org/node/245713",
+      "separator": "colon",
+      "detail": "A Comprehensive Review on the Less-Traveled Road: 9 Years of Overlooked MikroTik Pre-Auth RCE",
+      "date": "Aug. 11, 2023"
+    },
+    {
+      "label": "AIS3 2023",
+      "url": "https://ais3.org/2023/Home/Course",
+      "separator": "colon",
+      "detail": "挖礦初學指南：從 Fuzzing 到被動收入的輕鬆入門，只剩你不知道",
+      "date": "Jul. 26, 2023"
+    },
+    {
+      "label": "AIS3 2023",
+      "url": "https://ais3.org/2023/Home/Course",
+      "separator": "colon",
+      "detail": "沒有 IDA 難道就無法逆向了嗎？IDA豈是如此不便之物！",
+      "date": "Jul. 25, 2023"
+    },
+    {
+      "label": "DEVCORE CONF 2023",
+      "url": "https://conf.devco.re/2023/keynote/20230311_DEVCORE_Conference_Remote%20Door%20Execution_public.pdf",
+      "separator": "colon",
+      "detail": "Remote Door Execution",
+      "date": "Mar. 11, 2023"
+    },
+    {
+      "label": "AIS3 2019",
+      "url": "https://ais3.org/2019/speaker.html",
+      "separator": "colon",
+      "detail": "Firmware security analysis",
+      "date": "Jul. 30, 2019"
+    },
+    {
+      "label": "ISIP Summer Camp",
+      "url": "https://isip.moe.edu.tw/",
+      "separator": "colon",
+      "detail": "逆向工程",
+      "date": "Jul. 22, 2020"
+    },
+    {
+      "label": "ISIP Summer Camp",
+      "url": "https://isip.moe.edu.tw/",
+      "separator": "colon",
+      "detail": "逆向工程",
+      "date": "Jul. 16-17, 2019"
+    },
+    {
+      "label": "ISIP Winter Camp",
+      "url": "https://isip.moe.edu.tw/",
+      "separator": "colon",
+      "detail": "PWN-別pwn那裡",
+      "date": "Dec. 16, 2018"
+    },
+    {
+      "label": "ISIP Winter Camp",
+      "url": "https://isip.moe.edu.tw/",
+      "separator": "colon",
+      "detail": "逆向工程-逆逆！忍術！沒有F5之術",
+      "date": "Dec. 15, 2018"
+    },
+    {
+      "label": "臺灣好厲駭培訓課程: Attack&Defence 經驗分享",
+      "url": "",
+      "separator": "space",
+      "detail": "",
+      "date": "Aug. 25, 2018"
+    },
+    {
+      "label": "ISIP Summer Camp",
+      "url": "https://isip.moe.edu.tw/",
+      "separator": "colon",
+      "detail": "逆向工程/PWN",
+      "date": "Jul. 19, 2018"
+    },
+    {
+      "label": "ISIP Summer Camp",
+      "url": "https://isip.moe.edu.tw/",
+      "separator": "colon",
+      "detail": "逆向工程",
+      "date": "Jul. 18, 2018"
+    },
+    {
+      "label": "ISIP Winter Camp",
+      "url": "https://isip.moe.edu.tw/",
+      "separator": "colon",
+      "detail": "從程式 debug+reverse 到 PWN 搶旗大賽",
+      "date": "Jan. 31, 2018"
+    }
+  ],
+  "honors": [
+    {
+      "heading": "Contest",
+      "subheading": "",
+      "entries": [
+        {
+          "label": "Pwn2Own Berlin 2026",
+          "url": "https://www.zerodayinitiative.com/blog/2026/5/16/pwn2own-berlin-2026-day-three-results-and-master-of-pwn",
+          "separator": "comma",
+          "detail": "**Master of Pwn**",
+          "date": "May 16th, 2026"
+        },
+        {
+          "label": "IDA Plugin Contest 2025",
+          "url": "https://hex-rays.com/plugin-contest/2025",
+          "separator": "comma",
+          "detail": "**Honorable mentions**",
+          "date": "May 12th, 2026"
+        },
+        {
+          "label": "Pwn2Own Toronto 2022",
+          "url": "https://www.zerodayinitiative.com/blog/2022/12/9/pwn2own-toronto-2022-day-four-results-and-master-of-pwn",
+          "separator": "comma",
+          "detail": "**Master of Pwn**",
+          "date": "Dec 9th, 2022"
+        }
+      ]
+    },
+    {
+      "heading": "International CTF",
+      "subheading": "Play in Balsn",
+      "entries": [
+        {
+          "label": "DEFCON 32 CTF Finals",
+          "url": "",
+          "separator": "comma",
+          "detail": "7th place (if this works we'll get fewer for next year)",
+          "date": "Online, Aug. 2024"
+        },
+        {
+          "label": "DEFCON 31 CTF Finals",
+          "url": "",
+          "separator": "comma",
+          "detail": "3rd place (TWN48)",
+          "date": "Las Vegas, Aug. 2023"
+        },
+        {
+          "label": "DEFCON 30 CTF Finals",
+          "url": "",
+          "separator": "comma",
+          "detail": "9th place (Balsn.217@TSJ.tw)",
+          "date": "Online, Aug. 2022"
+        },
+        {
+          "label": "DEFCON 29 CTF Finals",
+          "url": "",
+          "separator": "comma",
+          "detail": "5th place (HITCON⚔Balsn)",
+          "date": "Online, Aug. 2021"
+        },
+        {
+          "label": "DEFCON 28 CTF Finals",
+          "url": "",
+          "separator": "comma",
+          "detail": "3rd place (HITCON⚔Balsn)",
+          "date": "Online, Aug. 2020"
+        },
+        {
+          "label": "DEFCON 27 CTF Finals",
+          "url": "",
+          "separator": "comma",
+          "detail": "2nd place (HITCON⚔BFKinesiS)",
+          "date": "Las Vegas, USA, Aug. 2019"
+        },
+        {
+          "label": "DEFCON 26 CTF Finals",
+          "url": "",
+          "separator": "comma",
+          "detail": "12th place (BFS)",
+          "date": "Las Vegas, USA, Aug. 2018"
+        },
+        {
+          "label": "...",
+          "url": "",
+          "separator": "comma",
+          "detail": "",
+          "date": ""
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "subheading": "Solo",
+      "entries": [
+        {
+          "label": "Flare-on",
+          "url": "https://flare-on.com/",
+          "separator": "space",
+          "detail": "8 Finisher #96 (#1 in Taiwan)",
+          "date": "Online, 2021-11-29 11:21"
+        },
+        {
+          "label": "Flare-on",
+          "url": "https://flare-on.com/",
+          "separator": "space",
+          "detail": "7 Finisher #177 (#2 in Taiwan)",
+          "date": "Online, 2020-10-21 10:16"
+        },
+        {
+          "label": "Flare-on",
+          "url": "https://flare-on.com/",
+          "separator": "space",
+          "detail": "6 Finisher #290 (#8 in Taiwan)",
+          "date": "Online, 2019-09-27 06:05"
+        },
+        {
+          "label": "Reversing.kr",
+          "url": "http://reversing.kr/rank.php",
+          "separator": "space",
+          "detail": "Finisher #26",
+          "date": "Online, 2018-08-04 19:58"
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "subheading": "Play in DoubleSigma",
+      "entries": [
+        {
+          "label": "DefCamp CTF Finals",
+          "url": "",
+          "separator": "comma",
+          "detail": "5th place",
+          "date": "Bucharest, Romania, Nov. 2018"
+        },
+        {
+          "label": "HITCON CTF Finals",
+          "url": "",
+          "separator": "comma",
+          "detail": "12th place",
+          "date": "Taipei, Taiwan, Nov. 2017"
+        }
+      ]
+    },
+    {
+      "heading": "Domestic CTF",
+      "subheading": "",
+      "entries": [
+        {
+          "label": "AEGIS Finals",
+          "url": "",
+          "separator": "comma",
+          "detail": "6th place (Virtual Fox)",
+          "date": "Nangang, Taiwan, Nov. 2020"
+        },
+        {
+          "label": "金盾獎 Finals",
+          "url": "",
+          "separator": "comma",
+          "detail": "嶄露頭角獎 (ankleboy&banana)",
+          "date": "Taipei, Taiwan, Nov. 2020"
+        },
+        {
+          "label": "AEGIS Finals",
+          "url": "",
+          "separator": "comma",
+          "detail": "3rd place (DoubleSigma)",
+          "date": "Taipei, Taiwan, Sep. 2019"
+        },
+        {
+          "label": "金盾獎 Finals",
+          "url": "",
+          "separator": "comma",
+          "detail": "**1st place** (curl kaibro.tw |sh)",
+          "date": "Taipei, Taiwan, Nov. 2019"
+        },
+        {
+          "label": "AIS3 EOF Finals",
+          "url": "",
+          "separator": "comma",
+          "detail": "**1st place** (DoubeSigma)",
+          "date": "Taipei, Taiwan, Jan. 2019"
+        },
+        {
+          "label": "金盾獎 Finals",
+          "url": "",
+          "separator": "comma",
+          "detail": "鋒芒畢露獎 (DoubleSigma)",
+          "date": "Taipei, Taiwan, Oct. 2018"
+        },
+        {
+          "label": "AEGIS Finals",
+          "url": "",
+          "separator": "comma",
+          "detail": "6th place",
+          "date": "Taipei, Taiwan, Oct. 2018"
+        },
+        {
+          "label": "AIS3 Finals",
+          "url": "",
+          "separator": "comma",
+          "detail": "3rd place",
+          "date": "Taipei, Taiwan, Oct. 2018"
+        },
+        {
+          "label": "AIS3 EOF Finals",
+          "url": "",
+          "separator": "comma",
+          "detail": "**1st place** (DoubleSigma_Ethereum)",
+          "date": "Taipei, Taiwan, Feb. 2018"
+        },
+        {
+          "label": "NTU/NCTU/NTUST 程式安全 Final CTF",
+          "url": "",
+          "separator": "comma",
+          "detail": "**1st place**",
+          "date": "Online, Dec. 2017"
+        },
+        {
+          "label": "金盾獎 Finals",
+          "url": "",
+          "separator": "comma",
+          "detail": "潛力無窮獎 (DoubleSigma)",
+          "date": "Taipei, Taiwan, Dec. 2017"
+        },
+        {
+          "label": "金盾獎 Finalist (AHQ)",
+          "url": "",
+          "separator": "comma",
+          "detail": "",
+          "date": "Taipei, Taiwan, Nov. 2016"
+        }
+      ]
+    }
+  ],
+  "certificates": [
+    {
+      "label": "OffSec Exploitation Expert (OSEE)",
+      "url": "https://www.credential.net/7512f37e-89d7-4112-bd1a-af43462a128e#acc.2WAmufrp",
+      "date": "Feb. 2025 - PRESENT"
+    },
+    {
+      "label": "Amateur Radio Operator Class 2",
+      "url": "",
+      "date": "Dec. 23, 2024 - PRESENT"
+    },
+    {
+      "label": "Amateur Radio Operator Class 3",
+      "url": "",
+      "date": "Oct. 28, 2024 - Dec. 23, 2024"
+    },
+    {
+      "label": "Offensive Security Certified Professional (OSCP)",
+      "url": "https://www.credential.net/52ba9060-6c1b-4de4-8de6-3155e8b3ac9a#acc.MvUxjgV6",
+      "date": "Feb. 2021 - PRESENT"
+    },
+    {
+      "label": "JLPT N2",
+      "url": "",
+      "date": "Aug. 2025 - PRESENT"
+    },
+    {
+      "label": "JLPT N3",
+      "url": "",
+      "date": "Mar. 2021 - PRESENT"
+    }
+  ],
+  "images": [
+    {
+      "src": "https://api.accredible.com/v1/frontend/credential_website_embed_image/certificate/136500332",
+      "alt": "OffSec Exploitation Expert (OSEE) Certificate",
+      "width": 600,
+      "height": 464
+    },
+    {
+      "src": "https://api.accredible.com/v1/frontend/credential_website_embed_image/certificate/49313741",
+      "alt": "Offensive Security Certified Professional (OSCP) Certificate",
+      "width": 600,
+      "height": 464
+    }
+  ],
+  "education": [
+    {
+      "school": "NYCU",
+      "url": "https://www.nycu.edu.tw/en/",
+      "degree": "M. S., Graduate Degree Program of Cyber Security",
+      "zh": "國立陽明交通大學 資電亥客與安全碩士學位學程",
+      "aliases": "陽明交大資安 交大亥客 亥客學程",
+      "date": "Sep. 2019 - Jul. 2021"
+    },
+    {
+      "school": "NCU",
+      "url": "https://www.ncu.edu.tw/en",
+      "degree": "Bachelor of Science, in Computer Science",
+      "zh": "國立中央大學 資訊工程學系學士",
+      "aliases": "中央資工 中央大學資工系 中大資工",
+      "date": "Sep. 2015 - Jun. 2019"
+    },
+    {
+      "school": "National Wu-Ling Senior High School",
+      "url": "",
+      "degree": "",
+      "zh": "國立武陵高級中學",
+      "aliases": "武陵高中",
+      "date": "Aug. 2012 - Jun. 2015"
+    }
+  ]
+}

@@ -21,6 +21,17 @@ edits in Studio. This local site uses the Astro development server, so
 stop all servers started by Studio. To run just the editor and its built-in
 preview, use `npm run editor -- --editor-only`.
 
+- Select **About** in the library to edit the profile, research, jobs, talks,
+  honors, certificates and education. Expand an entry to edit it. The arrows
+  change the display order. New entries go first. In Research and CTF & honors
+  you can select a group or create one. Use `**bold**` and `~~strike~~` in
+  entry labels or results. **Preview** opens at the selected section.
+- About changes are kept in the browser until **Save** (Ctrl+S) updates
+  `src/config/about.json`. **Review changes** and **History** work here too.
+  The profile is specific to About. Article cards keep their own author
+  settings. Education supplies the Chinese text and aliases for site search.
+  Enter image URLs or choose **Upload image**. Saving copies referenced
+  uploads to `public/images/about/`. Removing an entry keeps its image file.
 - Use **+ Note** for Markdown and **+ Post** for MDX. The title of a note
   is optional. Select **Source** to edit the body directly. The fields in
   **Properties** control the frontmatter. Dates are shown in Taiwan time.

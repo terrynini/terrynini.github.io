@@ -1,5 +1,6 @@
 import React,{useState,useEffect} from 'react';
-import { BookOpenText, Plus, Search, X, Paperclip, Upload, FileText, StickyNote, ArrowUpRight, FileClock, RotateCcw, Trash2, ExternalLink, Images, ChevronDown, NotebookPen, Image as Picture, Paperclip as Clip } from 'lucide-react';
+import { aboutId } from './about.mjs';
+import { UserRound, BookOpenText, Plus, Search, X, Paperclip, Upload, FileText, StickyNote, ArrowUpRight, FileClock, RotateCcw, Trash2, ExternalLink, Images, ChevronDown, NotebookPen, Image as Picture, Paperclip as Clip } from 'lucide-react';
 import {diffLines} from 'diff';
 import {api,media} from './api';
 export const dateTime=value=>new Date(Date.parse(value)+28800000).toISOString().slice(0,16);
@@ -9,17 +10,21 @@ export const noteOf=doc=>doc.id.startsWith('note/');
 export const isDraft=doc=>doc.id.startsWith('draft/')||!!doc.meta.draft;
 export function Library({docs,doc,open,create,recovery,close}){
   const [filter,setFilter]=useState('All'),[search,setSearch]=useState('');
+  const unsaved=recovery.filter(d=>d.id!==aboutId);
   const matches=x=>(titleOf(x)+' '+(x.meta.tags||[]).join(' ')+' '+(x.excerpt||x.body||'')).toLowerCase().includes(search.trim().toLowerCase());
   const shown=docs.filter(x=>matches(x)&&(filter==='All'||(filter==='Drafts'?x.draft:noteOf(x)===(filter==='Notes'))));
   return <aside className="library">
     <header><strong className="brand"><BookOpenText size={23} strokeWidth={1.75}/> NiNi <span>Studio</span></strong><button aria-label="Close library" className="icon mobile" onClick={close}><X size={16}/></button></header>
     <div className="library-inner">
       <div className="new"><button className="primary" onClick={()=>create('note')}><Plus/> Note</button><button className="outline" onClick={()=>create('post')}><Plus/> Post</button></div>
+      <button className="ab-open" aria-label="About" aria-pressed={doc?.id===aboutId} onClick={()=>open(aboutId)}>
+        <UserRound/> About <span className="spacer"/>{recovery.some(d=>d.id===aboutId)&&<small>Local edits</small>}
+      </button>
       <div className="search"><Search size={16}/><input type="search" aria-label="Search library" placeholder="Search library" value={search} onChange={ev=>setSearch(ev.target.value)}/></div>
       <nav>{['All','Notes','Posts','Drafts'].map(key=><button key={key} className={filter===key?'active':''} onClick={()=>setFilter(key)}>{key}</button>)}</nav>
     </div>
     <div className="doc-list">
-      {recovery.length>0&&<><div className="label">Local edits</div>{recovery.map(row=><button key={row.id} onClick={()=>open(row.id)}><RotateCcw size={14}/><span>{titleOf(row)}</span></button>)}</>}
+      {unsaved.length>0&&<><div className="label">Local edits</div>{unsaved.map(row=><button key={row.id} onClick={()=>open(row.id)}><RotateCcw size={14}/><span>{titleOf(row)}</span></button>)}</>}
       <div className="label">Library <span>{shown.length}</span></div>
       {shown.map(row=><button key={row.id} className={doc?.id===row.id?'chosen':''} onClick={()=>open(row.id)}>
         {noteOf(row)?<StickyNote/>:<FileText/>}<div><span>{titleOf(row)}</span>

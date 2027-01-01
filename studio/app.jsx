@@ -4,7 +4,10 @@ import {Moon,Sun,PanelLeft,PanelRight,Eye,Save,FileDiff,Check,RotateCcw,X,Plus,A
 import {api} from './api';
 import {Visual,Source} from './Editor';
 import {Library,Properties,Assets,Diff,Overlay,noteOf,isDraft,titleOf} from './Panels';
+import {AboutEditor} from './AboutEditor';
+import {aboutId,aboutFile} from './about.mjs';
 import './style.css';
+import './about.css';
 
 const key='nini-working:';
 function recoveries(){
@@ -42,7 +45,7 @@ function SiteLink({saved}){
     <RotateCcw/><span>Retry site</span>
   </button>;
   const page=saved&&!saved.draft;
-  const path=page?(noteOf(saved)?'notes/':'posts/')+encodeURIComponent(saved.id.split('/')[1])+'/':'';
+  const path=saved?.id===aboutId?'about/':page?(noteOf(saved)?'notes/':'posts/')+encodeURIComponent(saved.id.split('/')[1])+'/':'';
   return <a href={site.url+path} className="outline site-link" aria-label="Open site"
       title={page?'Open the last saved version in a new tab':'Open the blog homepage in a new tab'}
       target="_blank" rel="noopener noreferrer"><ExternalLink/><span>Open site</span></a>;
@@ -70,6 +73,10 @@ function App(){
   },[]);
   const [recovery,refresh]=useState(recoveries),[url,previewURL]=useState(''),[split,preview]=useState(false),[full,maximize]=useState(false),[loading,rendering]=useState(false);
   const [drag,dragging]=useState(false);
+  const [section,go]=useState('profile');
+  const about=doc?.id===aboutId;
+  const sidebar=right&&!about;
+  const previewSrc=url&&about&&section!=='profile'?url+'#'+section:url;
   const edit=useRef(),input=useRef(),active=useRef(),current=useRef(),serial=useRef(0);
   current.current=doc;
   const message=e=>report(e.message||String(e));
@@ -77,11 +84,11 @@ function App(){
   function load(doc,modified=false){
     current.current=doc; select(doc); mark(modified); bump(n=>n+1);show('');report('');tell('');previewURL('');
     if(innerWidth<=960)library(false);
-    if(innerWidth<=760)properties(false);
+    if(innerWidth<=1150)properties(false);
     localStorage.setItem('studio-last',doc.id);
     refresh(recoveries().filter(d=>d.id!==doc.id));
     attach([]);
-    api('assets',{id:doc.id}).then(f=>{if(current.current?.id===doc.id)attach(f);}).catch(message);
+    if(doc.id!==aboutId)api('assets',{id:doc.id}).then(f=>{if(current.current?.id===doc.id)attach(f);}).catch(message);
   }
   function update(fn) {
     const next=fn(current.current);
@@ -90,7 +97,7 @@ function App(){
     catch{report('Local recovery storage is full. Save to disk before leaving.');}
   }
   const patch=data=>update(d=>({...d,meta:{...d.meta,...data}}));
-  const change=body=>update(d=>({...d,body}));
+  const change=body=>{if(about)report('');update(d=>({...d,body}));};
   async function open(id) {
     if(uploading||busy)return;
     try{
@@ -114,7 +121,7 @@ function App(){
     (async()=>{
       const rows=await api('index');list(rows);
       const id=localStorage.getItem('studio-last');
-      if(id&&(rows.some(row=>row.id===id)||localStorage.getItem(key+id)))await open(id);
+      if(id&&(id===aboutId||rows.some(row=>row.id===id)||localStorage.getItem(key+id)))await open(id);
       else await create('note');
     })().catch(message);
   },[]);
@@ -149,7 +156,7 @@ function App(){
     }catch(e){message(e);}
   }
   async function upload(batch){
-    if(uploading||busy||!batch.length)return;
+    if(about||uploading||busy||!batch.length)return;
     const id=doc.id;
     transferring(true);show('');report('');dragging(false);
     try{
@@ -182,7 +189,7 @@ function App(){
       if(ev.key==='Escape'){if(modal)show('');else if(split){preview(false);maximize(false);}else if(innerWidth<=960){properties(false);library(false);}}
     }
     function pasted(ev){
-      if(ev.defaultPrevented||!ev.clipboardData.files.length)return;
+      if(about||ev.defaultPrevented||!ev.clipboardData.files.length)return;
       ev.preventDefault(); upload([...ev.clipboardData.files]);
     }
     window.addEventListener('keydown',keyDown);window.addEventListener('paste',pasted);
@@ -193,48 +200,50 @@ function App(){
   const note=doc&&noteOf(doc);
   const postDraft=doc?.id.startsWith('draft/');
   const insert=f=>edit.current?.insert(f);
-  return <div className={'app'+(left?' left':'')+(right?' right':'')+(split?' split':'')+(split&&full?' full':'')}
-    onDragOver={ev=>{if(ev.dataTransfer.types.includes('Files')){ev.preventDefault();dragging(true);}}}
+  return <div className={'app'+(left?' left':'')+(sidebar?' right':'')+(split?' split':'')+(split&&full?' full':'')}
+    onDragOver={ev=>{if(ev.dataTransfer.types.includes('Files')){ev.preventDefault();if(!about)dragging(true);}}}
     onDragLeave={ev=>{if(!ev.relatedTarget)dragging(false);}}
     onDrop={ev=>{dragging(false);if(ev.defaultPrevented)return;ev.preventDefault();upload([...ev.dataTransfer.files]);}}>
     <input hidden ref={input} type="file" multiple onChange={ev=>{upload([...ev.target.files]);ev.target.value='';}}/>
     {left&&<Library {...{docs,doc,open,create,recovery}} close={()=>library(false)}/>}
-    {(left||right)&&<div className="small-screen" onClick={()=>{library(false);properties(false);}}/>}
+    {(left||sidebar)&&<div className="small-screen" onClick={()=>{library(false);properties(false);}}/>}
     <div className="desk">
       <header className="top">
         <button title="Toggle library" aria-label="Toggle library" className="icon" onClick={()=>library(!left)}><PanelLeft/></button>
-        <span className="crumb">{note?'Note':'Post'}</span>
+        <span className="crumb">{about?'About':note?'Note':'Post'}</span>
         {doc&&isDraft(doc)&&<span className="badge">Draft</span>}
         <span className="spacer"/>
         {dirty&&<button className="icon" title="Discard local edits" aria-label="Discard local edits" onClick={discard}><RotateCcw/></button>}
         <button className="icon" aria-label="Switch theme" title="Switch theme" onClick={()=>theme(!dark)}>{dark?<Sun/>:<Moon/>}</button>
         <button className="icon" aria-label="Review changes" title="Review changes" disabled={!doc||busy||uploading} onClick={()=>changes(false)}><FileDiff/></button>
-        <SiteLink saved={docs.find(row=>row.id===doc?.id)}/>
+        <SiteLink saved={about?doc:docs.find(row=>row.id===doc?.id)}/>
         <button className={'outline '+(split?'on':'')} aria-label="Preview" disabled={!doc} onClick={togglePreview}><Eye/><span>Preview</span></button>
         <button className="primary" id="save" title="Save to disk · Ctrl+S" disabled={!doc||busy||uploading} onClick={()=>save(false)}><Save/>Save</button>
         {postDraft&&<button className="outline add-post" disabled={busy||uploading} onClick={()=>changes(true)}>Add to blog<ArrowUpRight/></button>}
-        <button title="Toggle properties" aria-label="Toggle properties" className={'icon '+(right?'on':'')} onClick={()=>properties(!right)}><PanelRight/></button>
+        {!about&&<button title="Toggle properties" aria-label="Toggle properties" className={'icon '+(right?'on':'')} onClick={()=>properties(!right)}><PanelRight/></button>}
       </header>
-      {doc&&<div className="workspace" inert={busy||undefined}>
+      {doc&&<div className="workspace" inert={busy||about&&uploading||undefined}>
         <main>
-          <div className="mode"><div className="tabs">{['visual','source'].map(t=><button key={t} disabled={uploading} onClick={()=>setMode(t)} className={mode===t?'current':''}>{t==='visual'?'Visual':'Source'}</button>)}</div>
+          <div className="mode">{about?<h1 className="ab-title">About</h1>:<div className="tabs">{['visual','source'].map(t=><button key={t} disabled={uploading} onClick={()=>setMode(t)} className={mode===t?'current':''}>{t==='visual'?'Visual':'Source'}</button>)}</div>}
             <span className="save-state">{busy||uploading?<LoaderCircle className="spin"/>:<Check/>}{busy?'Saving':uploading?'Uploading':notice||(dirty?'Saved in browser':doc.version?'Saved to disk':'New '+(note?'note':'post'))}</span>
           </div>
+          {about?<AboutEditor {...{doc,change,section,go,report}} busy={transferring}/>:<>
           <textarea rows="1" ref={active} onPaste={ev=>{if(ev.clipboardData.files.length)return;const text=ev.clipboardData.getData('text');if(text.includes('\n')){ev.preventDefault();patch({title:text.replace(/\s+/g,' ').trim()});}}} className="title" onKeyDown={ev=>{if(ev.key==="Enter"&&!ev.nativeEvent.isComposing){ev.preventDefault();document.querySelector(".tiptap,.cm-content")?.focus();}}} aria-label="Title" placeholder={note?'Untitled note':'Post title'} value={doc.meta.title||''} onChange={ev=>patch({title:ev.target.value})}/>
           {mode==='visual'?<Visual key={mount} {...editorProps}/>:<Source key={mount} {...editorProps}/>}
-          <footer className="foot"><span>{note?'Markdown':'MDX'}</span><span>{Array.from(doc.body.trim()).length.toLocaleString()} characters</span><span className="spacer"/><button onClick={()=>show('history')}>History</button><button onClick={()=>show('assets')}>Attachments</button></footer>
+          </>}
+          <footer className="foot">{about?<span>{aboutFile}</span>:<><span>{note?'Markdown':'MDX'}</span><span>{Array.from(doc.body.trim()).length.toLocaleString()} characters</span></>}<span className="spacer"/><button onClick={()=>show('history')}>History</button>{!about&&<button onClick={()=>show('assets')}>Attachments</button>}</footer>
         </main>
         {split&&<section className="preview">
           <header>{loading&&<LoaderCircle className="spin"/>}Preview<span className="spacer"/>
-            {url&&<a href={url} target="_blank" rel="noreferrer" title="Open preview in new tab"><ExternalLink size={16}/></a>}
+            {url&&<a href={previewSrc} target="_blank" rel="noreferrer" title="Open preview in new tab"><ExternalLink size={16}/></a>}
             <button className="icon" title="Expand" onClick={()=>maximize(!full)}>{full?<Minimize2/>:<Maximize2/>}</button>
             <button className="icon" aria-label="Close preview" onClick={togglePreview}><X/></button>
           </header>
-          {url?<iframe key={url} src={url} title="Astro preview"/>:<p className="hint">{loading?'Rendering with Astro…':'Preview will appear here.'}</p>}
+          {url?<iframe key={url} src={previewSrc} title="Astro preview"/>:<p className="hint">{loading?'Rendering with Astro…':'Preview will appear here.'}</p>}
         </section>}
       </div>}
     </div>
-    {doc&&right&&<Properties key={doc.id} {...{doc,docs,patch,files,insert,pick,restore}} modal={show} close={()=>properties(false)}/>}
+    {doc&&sidebar&&<Properties key={doc.id} {...{doc,docs,patch,files,insert,pick,restore}} modal={show} close={()=>properties(false)}/>}
     {modal==='assets'&&<Assets {...{doc,files,insert,pick}} close={()=>show('')}/>}
     {modal==='diff'&&<Diff preview={diff} close={()=>show('')} save={save}/>}
     {modal==='history'&&<Overlay title="Version history" close={()=>show('')}>

@@ -8,10 +8,10 @@ const files=import.meta.glob<string>('./posts/*.mdx',{query:'?raw',import:'defau
 const plain=(source:string)=>source.replace(/^---\r?\n[\s\S]+?\r?\n---/,'')
   .replace(/\{\/\*[\s\S]*?\*\/\}/g,'').replace(/^import .+$/gm,'').replace(/<!--[\s\S]*?-->/g,'').replace(/<[^<>]{1,300}>/g,' ')
   .replace(/!\[.*?\]\(.*?\)/g,'').replace(/\[(.*?)\]\([^)]*\)/g,'$1').replace(/\s+/g,' ').trim();
-const educationSummary=education.map(e=>e.zh).join(' · ');
+const educationSummary=education.map(e=>e.zh||e.school).join(' · ');
 const docs=[
-  {title:'Education · 學歷',url:'/about/#education',info:'About',date:'',summary:educationSummary,
-    text:education.map(e=>[e.zh,e.zh.replaceAll(' ',''),e.aliases,e.degree,e.school].join(' ')).join(' ')},
+  ...(education.length?[{title:'Education · 學歷',url:'/about/#education',info:'About',date:'',summary:educationSummary,
+    text:education.map(e=>[e.zh,e.zh.replaceAll(' ',''),e.aliases,e.degree,e.school].join(' ')).join(' ')}]:[]),
   ...posts().map(p=>({title:p.title,url:p.url,info:p.tags.join(' · ')||'Article',date:p.date,
     text:plain(files['.'+decodeURI(p.url.slice(0,-1))+'.mdx']||'')})),
   ...(await getNotes()).map(n=>({title:n.label,url:n.url,info:n.entry.data.draft?'Note (draft)':'Note',
