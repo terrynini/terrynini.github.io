@@ -8,7 +8,8 @@ export function noteTitle({data,body,id}: import('astro:content').CollectionEntr
 }
 
 export async function getNotes() {
-  const entries = await getCollection('notes', ({ data }) => !data.draft || import.meta.env.DEV);
+  const showDrafts = import.meta.env.DEV && process.env.NINI_SAVED_SITE !== '1';
+  const entries = await getCollection('notes', ({ data }) => !data.draft || showDrafts);
   entries.sort((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime()
     || b.id.localeCompare(a.id));
 

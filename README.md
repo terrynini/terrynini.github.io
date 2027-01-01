@@ -6,7 +6,20 @@
 Use Node.js 22 or 24 and npm. Run `npm ci` once from this folder, then
 `npm run editor`. Open [NiNi Studio](http://127.0.0.1:4331/) in your browser.
 The editor listens on the loopback interface. Set `STUDIO_PORT` before starting
-to change the port. Press Ctrl+C in the terminal to quit.
+to change the editor port.
+
+The editor starts alongside a second local server for saved pages. The editor
+is available first while Astro starts. Use **Open site** to open a saved article
+or note in a separate tab. When editing a draft, the button opens the homepage.
+The local site uses [port 4321](http://127.0.0.1:4321/) by default and updates
+after saving. The terminal and button use the actual port if Astro selects
+another one. Set `STUDIO_SITE_PORT` to change the preferred site port.
+
+**Open site** excludes drafts. Use **Preview** to see drafts and unsaved
+edits in Studio. This local site uses the Astro development server, so
+`npm run build` is still the final static build check. Press Ctrl+C once to
+stop all servers started by Studio. To run just the editor and its built-in
+preview, use `npm run editor -- --editor-only`.
 
 - Use **+ Note** for Markdown and **+ Post** for MDX. The title of a note
   is optional. Select **Source** to edit the body directly. The fields in
@@ -16,6 +29,15 @@ to change the port. Press Ctrl+C in the terminal to quit.
   editable source blocks. Use **Preview** to see them in the Astro layout.
   Preview runs the site's code in a separate local copy. Only preview
   trusted MDX, since imports and JavaScript expressions can run there.
+- In a post's **Visual** editor, select text within one body paragraph and
+  click **Side note** (Ctrl+Alt+M). Type an annotation and click **Add note**.
+  Click the underlined text to edit or remove the note. Removing it keeps the
+  selected text. Ctrl+Enter confirms the dialog and Escape cancels it.
+  Save the post to write your changes to disk.
+- Studio uses the existing `PersistentHudNote` MDX component. A side note
+  stays visible in the left margin at widths of 1650 px and up, or below its
+  paragraph on narrower screens. Check it in **Preview**. Regular Markdown
+  Notes, code blocks and custom source blocks do not offer this action.
 - Paste a screenshot, drop a file, or click **Upload files** (128 MB per
   file). Select an inserted image to edit its alt text. **Browse files**
   lists local uploads, files in the current image directory and shared

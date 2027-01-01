@@ -49,6 +49,17 @@ em,.badge{font-style:normal;font-size:11px;padding:3px 7px;border-radius:5px;bac
 em{margin-left:9px}
 .top{border-bottom:1px solid var(--line);gap:7px;padding:0 18px}
 .icon{color:var(--muted);padding:7px}
+.top .site-link{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border-radius:7px;font-weight:500;color:var(--ink);
+  text-decoration:none;white-space:nowrap;
+}
+.top .site-link svg{width:16px;height:16px}
+.top a.site-link:hover{color:var(--accent);background:var(--hover)}
+.top a.site-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:1220px){.top .site-link span{display:none}.top .site-link{padding:7px}}
+@media(max-width:480px){.top .site-link{padding:5px}.top{gap:3px;padding-inline:6px}}
+@media(max-width:380px){.top button.icon{padding-inline:4px}.top{gap:1px}}
 .icon svg{width:17px;height:17px}
 .crumb{font-size:13px;color:var(--muted);font-weight:500}
 .workspace{display:flex}
@@ -144,6 +155,37 @@ textarea.title{field-sizing:content;resize:none;max-height:170px;font-size:clamp
 .hint{font-size:13px;color:var(--muted);margin:10px 20px}
 .drag{background:color-mix(in srgb,var(--hover) 90%,transparent);font-size:24px;font-weight:600;pointer-events:none;color:var(--accent);border:2px dashed}
 .spin{animation:spin 1s linear infinite}
+
+/* Article annotations */
+.toolbar .side-note-btn{font-size:12px;padding:6px 8px;gap:5px}
+.tiptap [data-side-note]{
+  border-bottom:1px dashed var(--accent);cursor:pointer;
+  background:color-mix(in srgb,var(--accent) 8%,transparent);
+}
+.tiptap [data-side-note]:hover{background:var(--hover)}
+.note-dialog{
+  color:var(--ink);background:var(--paper);border:1px solid var(--line);
+  border-radius:14px;padding:0;width:min(480px,94vw);max-height:90dvh;
+  box-shadow:0 15px 60px #05121f30;
+}
+.note-dialog::backdrop{background:#08182c66}
+.note-dialog header{border-bottom:1px solid var(--line);min-height:54px}
+.note-dialog h2{margin:0;font-size:16px;letter-spacing:-.02em}
+.note-dialog blockquote{
+  margin:18px 21px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--surface);
+  line-height:1.65;max-height:7.8em;overflow:auto;overflow-wrap:anywhere;
+}
+.note-dialog .note-text,.note-dialog p{display:block;margin:0 21px;font-size:13px;font-weight:550}
+.note-dialog textarea{display:block;margin-top:7px;resize:vertical;font-family:inherit;font-size:15px;line-height:1.6;font-weight:400}
+.note-dialog p{margin-top:10px;color:var(--muted);font-size:12px;line-height:1.55;font-weight:400}
+.note-dialog footer{padding:17px 20px;gap:6px;flex-wrap:wrap}
+.note-dialog .remove-note{color:light-dark(#a73343,#ff9fa5);font-size:13px}
+@media(max-width:420px){
+  .note-dialog footer{padding-inline:12px;gap:3px}
+  .note-dialog button{font-size:12px;padding-inline:7px}
+  .note-dialog .remove-note svg{display:none}
+}
+
 @keyframes spin{to{transform:rotate(360deg)}}
 .mobile,.small-screen{display:none}
 @media(max-width:1150px){.props{position:fixed;right:0;top:0;bottom:0;z-index:5;width:min(310px,92vw)}.right:not(.split) .small-screen{display:block;z-index:4}}

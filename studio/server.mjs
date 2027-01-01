@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { fork } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,6 +30,35 @@ async function data(req,max) {
   return Buffer.concat(chunks);
 }
 const types={'.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.gif':'image/gif','.webp':'image/webp','.avif':'image/avif','.mp4':'video/mp4','.webm':'video/webm','.mov':'video/quicktime'};
+
+// Launch the saved site in a separate process. Editor startup never waits for Astro.
+const editorOnly=process.argv.includes('--editor-only');
+let website;
+let siteStatus={state:editorOnly?'off':'starting'};
+function startSite(){
+  if(editorOnly || website)return;
+  siteStatus={state:'starting'};
+  const child=fork(new URL('./astro-preview.mjs',import.meta.url),['--site'],{
+    env:{...process.env,ASTRO_TELEMETRY_DISABLED:'1',NINI_SAVED_SITE:'1'}
+  });
+  website=child;
+  function failed(message) {
+    if(website!==child)return;
+    siteStatus={state:'failed',error:message};
+    website=undefined;
+    console.error('Website unavailable: '+message+' The editor is still running.');
+  }
+  child.once('error',err=>failed(err.message));
+  child.once('exit',()=>failed('Astro stopped.'));
+  child.once('message',msg=>{
+    if(website!==child)return;
+    if(msg.error)return failed(msg.error);
+    const url='http://127.0.0.1:'+msg.port+'/';
+    siteStatus={state:'ready',url};
+    console.log('  Website       '+url+'  (saved pages, no drafts)\n');
+  });
+}
+
 const server=http.createServer(async (req,res)=>{
   const send=(status,type,body)=>{
     res.writeHead(status,{'Content-Type':type});
@@ -62,6 +92,9 @@ const server=http.createServer(async (req,res)=>{
     if(pathname==='/upload') return json(upload(q.get('id'),q.get('name'),await data(req,128*1048576)));
     const input=JSON.parse((await data(req,8*1048576)).toString('utf8'));
     switch(pathname) {
+      case '/site':
+        if(input.retry && siteStatus.state==='failed')startSite();
+        return json(siteStatus);
       case '/index': return json(index());
       case '/new': return json(create(input.kind));
       case '/read': return json(read(input.id,input.snapshot));
@@ -81,5 +114,13 @@ const server=http.createServer(async (req,res)=>{
   } catch(e) {json({error:e.message},400);}
 });
 server.on('error',err=>{console.error(err.code==='EADDRINUSE'?origin+' is in use. Set STUDIO_PORT to another port.':err.message);process.exitCode=1;});
-server.listen(port,'127.0.0.1',()=>console.log('\n  NiNi Studio   '+origin+'/\n  Local files only. Press Ctrl+C to quit.\n'));
-for(const signal of ['SIGINT','SIGTERM']) process.once(signal,()=>{stop();process.exit(0);});
+server.listen(port,'127.0.0.1',()=>{
+  console.log('\n  NiNi Studio   '+origin+'/\n  Local files only. Press Ctrl+C to quit.\n');
+  if(!editorOnly)console.log('  Starting the saved website…');
+  startSite();
+});
+for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>{
+  website?.kill();
+  stop();
+  process.exit(0);
+});

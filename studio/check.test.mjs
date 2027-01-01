@@ -22,6 +22,50 @@ test('saved posts survive a no-op and a paragraph appended in visual mode',()=>{
   }
 });
 
+test('side notes round-trip with formatting, escaped text and a single component import',()=>{
+  const state=parseBody('An **important** detail.\n\nAnother paragraph.\n',true);
+  baseline(state,state.doc);
+  const text='引號 "test" & <tag> {x} | second\nline';
+  const marks=i=>({type:'sideNote',attrs:{id:'note-'+i,note:text}});
+  const [paragraph,next]=state.doc.content;
+  paragraph.content[1].marks=[marks(1),...paragraph.content[1].marks];
+  next.content[0].marks=[marks(2)];
+  const body=markdown(state,state.doc);
+  assert.equal(body.match(/import PersistentHudNote /g).length,1);
+  assert.equal(body.match(/<PersistentHudNote /g).length,2);
+  assert.match(body,/\*\*important\*\*<\/PersistentHudNote>/);
+  assert.match(body,/&quot;test&quot; &amp; &lt;tag&gt;/);
+  const doc=create('post');
+  doc.meta.title='Annotation check';
+  doc.body=body;
+  assert.doesNotThrow(()=>prepare(doc,false,true));
+  const reopened=parseBody(body,true);
+  baseline(reopened,reopened.doc);
+  const note=reopened.doc.content[0].content[1].marks[0];
+  assert.equal(note.attrs.note,text);
+  assert.equal(note.attrs.id,'note-1');
+  assert.equal(markdown(reopened,reopened.doc),body);
+  for(const p of reopened.doc.content)
+    for(const n of p.content)n.marks=n.marks.filter(m=>m.type!=='sideNote');
+  assert.equal(markdown(reopened,reopened.doc),state.source);
+});
+
+test('editing an existing side note only changes its annotation',()=>{
+  const source="import PersistentHudNote from '../../components/PersistentHudNote.astro';\n\n\n"+
+    '<PersistentHudNote id="note-original" note="original">一段文字 **with emphasis**</PersistentHudNote> \n\n'+
+    'Last paragraph.';
+  const state=parseBody(source,true);
+  baseline(state,state.doc);
+  const p=state.doc.content[0];
+  assert.equal(p.type,'paragraph');
+  for(const ch of p.content)ch.marks[0].attrs.note='updated';
+  assert.equal(markdown(state,state.doc),source.replace('note="original"','note="updated"'));
+  assert.equal(parseBody(source,false).doc.content[1].type,'sourceBlock');
+  assert.equal(parseBody('<PersistentHudNote note={custom}>test</PersistentHudNote>',true).doc.content[0].type,'sourceBlock');
+  const code='~~~mdx\n'+source+'~~~\n';
+  assert.equal(parseBody(code,true).doc.content[0].type,'codeBlock');
+});
+
 test('frontmatter retains unknown fields, multiline tags and CRLF',()=>{
   const source='---\r\ntitle: "Title"\r\ntags:\r\n  - Old\r\nother: keep\r\nlayout: "custom"\r\n---\r\n\r\nText\r\n';
   const {meta,body}=unpack(source);

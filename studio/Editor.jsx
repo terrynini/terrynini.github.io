@@ -12,6 +12,7 @@ import {oneDark} from '@codemirror/theme-one-dark';
 import {Bold,Italic,Strikethrough,CodeXml,SquareCode,Link2,Quote,List,ListOrdered,Table2,Minus,Undo2,Redo2,Paperclip,Workflow,Plus,X} from 'lucide-react';
 import {parseBody,baseline,markdown} from './markdown.mjs';
 import {imageURL,snippet,video} from './api';
+import {SideNote,targetNote,NoteButton,NoteDialog} from './SideNote';
 
 const lowlight=createLowlight(common);
 lowlight.registerAlias({'cpp':['cpp='],'python':['python='],'c':['c=']});
@@ -44,7 +45,7 @@ function getLink(editor){
   if(editor.state.selection.empty&&!editor.isActive('link'))return editor.chain().focus().insertContent({type:'text',text:url,marks:[{type:'link',attrs:{href:url}}]}).run();
   editor.chain().focus().extendMarkRange('link').setLink({href:url}).run();
 }
-function Toolbar({editor:e,pick}){
+function Toolbar({editor:e,pick,annotate}){
   const button=(Icon,title,fn,active)=> <button key={title} type="button" aria-label={title} title={title}
     className={'icon '+(active?'on':'')} onMouseDown={ev=>ev.preventDefault()} onClick={fn}><Icon size={16}/></button>;
   const run=(cmd,...args)=>()=>e.chain().focus()[cmd](...args).run();
@@ -59,6 +60,7 @@ function Toolbar({editor:e,pick}){
       {button(Italic,'Italic · Ctrl+I',run('toggleItalic'),e.isActive('italic'))}
       {button(Strikethrough,'Strikethrough',run('toggleStrike'),e.isActive('strike'))}
       {button(Link2,'Link · Ctrl+K',()=>getLink(e),e.isActive('link'))}
+      {annotate&&<NoteButton editor={e} open={annotate}/>}
       <i/>
       {button(CodeXml,'Inline code',run('toggleCode'),e.isActive('code'))}
       {button(SquareCode,'Code block',run('toggleCodeBlock'),e.isActive('codeBlock'))}
@@ -82,14 +84,23 @@ function Toolbar({editor:e,pick}){
 export const Visual=forwardRef(function Visual({doc,change,pick,upload,report},ref){
   const post=!doc.id.startsWith('note/');
   const [state]=useState(()=>parseBody(doc.body,post));
+  const [target,selectNote]=useState(null);
+  function annotate(editorState,clicked){
+    const selection=targetNote(editorState,clicked);
+    report(selection.error||'');
+    if(!selection.error)selectNote(selection);
+  }
   const latest=useRef();latest.current={change,upload};
   const e=useEditor({
     extensions:[StarterKit.configure({codeBlock:false,underline:false,trailingNode:false,link:{openOnClick:false,autolink:false}}),
-      CodeBlock.configure({lowlight}),TableKit,sourceBlock,original,picture(doc.id)],
+      CodeBlock.configure({lowlight}),TableKit,sourceBlock,original,picture(doc.id),...(post?[SideNote]:[])],
     content:state.doc,shouldRerenderOnTransaction:true,
     editorProps:{
       attributes:{'aria-label':'Visual editor',spellcheck:'false'},
       handleKeyDown(view,ev){
+        if(post&&(ev.metaKey||ev.ctrlKey)&&ev.altKey&&ev.key.toLowerCase()==='m'){
+          ev.preventDefault();annotate(view.state);return true;
+        }
         if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'){ev.preventDefault();getLink(e);return true;}
         return false;
       },
@@ -123,7 +134,14 @@ export const Visual=forwardRef(function Visual({doc,change,pick,upload,report},r
       else e.chain().focus().insertContent({type:'text',text:file.name,marks:[{type:'link',attrs:{href:file.ref}}]}).run();
     }
   }),[e,post]);
-  return e&&<><Toolbar editor={e} pick={pick}/><div className="canvas"><EditorContent editor={e}/></div></>;
+  return e&&<>
+    <Toolbar editor={e} pick={pick} annotate={post?annotate:null}/>
+    <div className="canvas"><EditorContent editor={e} onClick={ev=>{
+      const marked=ev.target.closest('[data-side-note]');
+      if(post&&marked&&window.getSelection()?.isCollapsed)annotate(e.state,e.view.posAtDOM(marked,0));
+    }}/></div>
+    {target&&<NoteDialog editor={e} target={target} onClose={()=>selectNote(null)}/>}
+  </>;
 });
 
 export const Source=forwardRef(function Source({doc,change,pick,upload,dark},ref){

@@ -12,6 +12,42 @@ function recoveries(){
     try{return [JSON.parse(localStorage.getItem(k))];}catch{return [];}
   });
 }
+function SiteLink({saved}){
+  const [site,setSite]=useState({state:'starting'});
+  const [attempt,retrySite]=useState(0);
+  useEffect(()=>{
+    let mounted=true,timer;
+    async function check(retry=false){
+      clearTimeout(timer);
+      try{
+        const result=await api('site',{retry});
+        if(!mounted)return;
+        setSite(result);
+        if(result.state==='starting')timer=setTimeout(check,1200);
+      }catch(error){
+        if(mounted)setSite({state:'failed',error:error.message});
+      }
+    }
+    const refresh=()=>check();
+    check(attempt>0);
+    window.addEventListener('focus',refresh);
+    return ()=>{mounted=false;clearTimeout(timer);window.removeEventListener('focus',refresh);};
+  },[attempt]);
+  if(site.state==='off')return null;
+  if(site.state==='starting')return <button className="outline site-link" aria-label="Starting site" disabled>
+    <LoaderCircle className="spin"/><span>Starting site</span>
+  </button>;
+  if(site.state==='failed')return <button className="outline site-link" title={site.error} aria-label="Retry site"
+    onClick={()=>{setSite({state:'starting'});retrySite(n=>n+1);}}>
+    <RotateCcw/><span>Retry site</span>
+  </button>;
+  const page=saved&&!saved.draft;
+  const path=page?(noteOf(saved)?'notes/':'posts/')+encodeURIComponent(saved.id.split('/')[1])+'/':'';
+  return <a href={site.url+path} className="outline site-link" aria-label="Open site"
+      title={page?'Open the last saved version in a new tab':'Open the blog homepage in a new tab'}
+      target="_blank" rel="noopener noreferrer"><ExternalLink/><span>Open site</span></a>;
+}
+
 function App(){
   const [docs,list]=useState([]),[doc,select]=useState(null),[files,attach]=useState([]);
   const [mode,setMode]=useState('visual'),[mount,bump]=useState(0),[dirty,mark]=useState(false);
@@ -19,6 +55,19 @@ function App(){
   const [busy,wait]=useState(false),[uploading,transferring]=useState(false),[notice,tell]=useState('');
   const [dark,theme]=useState(()=>localStorage.getItem('studio-theme')==='dark'||(!localStorage.getItem('studio-theme')&&matchMedia('(prefers-color-scheme:dark)').matches));
   const [left,library]=useState(innerWidth>960),[right,properties]=useState(innerWidth>1150);
+  // When resizing into the mobile layout, keep the editor visible rather
+  // than opening two drawers on top of the text selection.
+  useEffect(()=>{
+    const small=matchMedia('(max-width:960px)'),narrow=matchMedia('(max-width:1150px)');
+    const hideLibrary=()=>{if(small.matches)library(false);};
+    const hideProperties=()=>{if(narrow.matches)properties(false);};
+    small.addEventListener('change',hideLibrary);
+    narrow.addEventListener('change',hideProperties);
+    return ()=>{
+      small.removeEventListener('change',hideLibrary);
+      narrow.removeEventListener('change',hideProperties);
+    };
+  },[]);
   const [recovery,refresh]=useState(recoveries),[url,previewURL]=useState(''),[split,preview]=useState(false),[full,maximize]=useState(false),[loading,rendering]=useState(false);
   const [drag,dragging]=useState(false);
   const edit=useRef(),input=useRef(),active=useRef(),current=useRef(),serial=useRef(0);
@@ -160,6 +209,7 @@ function App(){
         {dirty&&<button className="icon" title="Discard local edits" aria-label="Discard local edits" onClick={discard}><RotateCcw/></button>}
         <button className="icon" aria-label="Switch theme" title="Switch theme" onClick={()=>theme(!dark)}>{dark?<Sun/>:<Moon/>}</button>
         <button className="icon" aria-label="Review changes" title="Review changes" disabled={!doc||busy||uploading} onClick={()=>changes(false)}><FileDiff/></button>
+        <SiteLink saved={docs.find(row=>row.id===doc?.id)}/>
         <button className={'outline '+(split?'on':'')} aria-label="Preview" disabled={!doc} onClick={togglePreview}><Eye/><span>Preview</span></button>
         <button className="primary" id="save" title="Save to disk · Ctrl+S" disabled={!doc||busy||uploading} onClick={()=>save(false)}><Save/>Save</button>
         {postDraft&&<button className="outline add-post" disabled={busy||uploading} onClick={()=>changes(true)}>Add to blog<ArrowUpRight/></button>}

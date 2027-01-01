@@ -61,21 +61,45 @@ const recommendations=related.length?related:others.slice(0,3);
       const wrap=document.createElement('div');wrap.className='table-scroll';wrap.tabIndex=0;
       table.before(wrap);wrap.append(table);
     }
+    const annotations: HTMLElement[]=[];
+    const lastNote=new Map<Element,HTMLElement>();
     for(const el of content.querySelectorAll<HTMLElement>('.persistent-highlight')){
       const note=document.createElement('aside');
       note.className='margin-note';
       note.textContent=el.dataset.noteText||'';
       const ref=el.closest('p')||el;
-      ref.after(note);
+      note.id='side-note-'+(annotations.length+1);
+      el.setAttribute('aria-describedby',note.id);
+      (lastNote.get(ref)??ref).after(note);
+      lastNote.set(ref,note);
+      annotations.push(note);
       for (const node of [el,note]){
         node.onmouseenter=()=>{note.classList.add('lit');el.classList.add('lit')};
         node.onmouseleave=()=>{note.classList.remove('lit');el.classList.remove('lit')};
       }
     }
+    if(annotations.length>1){
+      // Annotations in adjacent paragraphs can share the same margin space.
+      const wide=matchMedia('(min-width:1650px)');
+      function positionNotes(){
+        let bottom=-Infinity;
+        for(const note of annotations){
+          const y=note.offsetTop;
+          const shift=wide.matches ? Math.max(0,bottom-y) : 0;
+          note.style.translate=shift?'0 '+shift+'px':'';
+          bottom=y+shift+note.offsetHeight+12;
+        }
+      }
+      const observer=new ResizeObserver(positionNotes);
+      observer.observe(content);
+      for(const note of annotations)observer.observe(note);
+      wide.addEventListener('change',positionNotes);
+    }
   </script>
 </Layout>
 
 <style>
+  .post-content :global(.margin-note){white-space:pre-line}
   @media(min-width:1031px){
     .sidebar {display:flex;flex-direction:column;max-height:calc(100dvh - var(--bar) - 56px)}
     .sidebar :global(.outline){display:flex;flex-direction:column;min-height:0}
