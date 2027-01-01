@@ -1,8 +1,7 @@
 ---
 import Layout from './Layout.astro';
 import ArticleOutline from '../components/ArticleOutline.astro';
-import AuthorHud from '../components/AuthorHud.astro';
-import { author } from '../config/author.js';
+import ArticleAuthor from '../components/ArticleAuthor.astro';
 import Giscus from '../components/Giscus.astro';
 import Copyright from '../components/Copyright.astro';
 import {cleanTitle, dateLabel, posts, topicURL} from '../lib/posts';
@@ -34,6 +33,7 @@ const recommendations=related.length?related:others.slice(0,3);
             {tags.map(tag=><a href={topicURL(tag)}>{tag}</a>)}
             <span id="read-time"></span>
           </div>
+          <ArticleAuthor compact/>
         </header>
         <ArticleOutline headings={headings} mobile/>
         <div class="prose post-content"><slot/></div>
@@ -49,7 +49,7 @@ const recommendations=related.length?related:others.slice(0,3);
       </section>
     </div>
     <div class="sidebar">
-      <AuthorHud authorName={author.name} authorLink={author.link} avatarSrc={author.avatar} title={author.title}/>
+      <ArticleAuthor/>
       <ArticleOutline headings={headings}/>
     </div>
   </main>
@@ -74,3 +74,14 @@ const recommendations=related.length?related:others.slice(0,3);
     }
   </script>
 </Layout>
+
+<style>
+  @media(min-width:1031px){
+    .sidebar {display:flex;flex-direction:column;max-height:calc(100dvh - var(--bar) - 56px)}
+    .sidebar :global(.outline){display:flex;flex-direction:column;min-height:0}
+    .sidebar :global(.outline nav){max-height:none}
+  }
+  @media(max-height:510px) and (min-width:1031px) {
+    .sidebar {position:static;max-height:none}
+  }
+</style>

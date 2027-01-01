@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import expressiveCode from 'astro-expressive-code';
 import mermaid from 'astro-mermaid';
+import highlighting from './scripts/highlighting.mjs';
 
 
 /** @type {import('unified').Plugin} */
@@ -47,6 +48,7 @@ export default defineConfig({
       }
     }),
     expressiveCode({
+      shiki: highlighting,
       themes: ['github-light', 'github-dark-default', 'red', 'laserwave', 'tokyo-night']
     }),
     mdx({

@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Local Studio drafts, attachments, backups and preview
+.nini-studio/

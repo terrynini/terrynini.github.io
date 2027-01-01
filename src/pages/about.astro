@@ -12,7 +12,12 @@ import AugmentedImage from '../components/AugmentedImage.astro';
       <div>
         <div class="eyebrow">TingYu Chen</div>
         <h1>{author.name}</h1>
-        <p>Senior Security Researcher at <a href="https://devco.re/">DEVCORE</a> and member of <a href="https://balsn.tw/">Balsn</a>.</p>
+        <a class="x-profile" href="https://x.com/terrynini38514" target="_blank" rel="noopener noreferrer" aria-label="@terrynini38514 on X">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18.9 2H22l-7.5 8.6L23.3 22h-6.9l-5.4-7.1L4.8 22H1.7l7.9-9L1.1 2h7.1l4.9 6.5L18.9 2Zm-1.4 18h1.9L7.1 3.9H5.2L17.5 20Z"/>
+          </svg>
+          @terrynini38514
+        </a>
       </div>
     </header>
     <nav class="bio-nav" aria-label="Sections">
@@ -448,6 +453,15 @@ import AugmentedImage from '../components/AugmentedImage.astro';
       </ul>
     </section>
   </main>
+  <style>
+    .x-profile {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 28px;
+      font: 500 .84rem/1.5 var(--mono);
+    }
+  </style>
   <script>
     // Keep all rows readable for browsers without JavaScript.
     for (const table of document.querySelectorAll<HTMLTableElement>('.bio table')){

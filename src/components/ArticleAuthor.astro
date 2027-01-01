@@ -1,0 +1,108 @@
+---
+import { author } from '../config/author.js';
+import Icon from './Icon.astro';
+
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+// One bar per bit of the author's name. This signature follows the site's palette.
+const signature = Array.from(new TextEncoder().encode(author.name), byte =>
+  byte.toString(2).padStart(8, '0')
+).join('');
+---
+<aside class:list={['byline',{compact}]} aria-label="Article author">
+  {!compact && (
+    <div class="stamp" aria-hidden="true">
+      <span>Author</span>
+      <svg width="82" height="12" viewBox={'0 0 '+(signature.length * 2.5 + 2)+' 12'} fill="currentColor">
+        {Array.from(signature, (bit,i) => <rect x={i*2.5} y={bit==='1'?0:4} width={bit==='1'?1.75:1} height={bit==='1'?12:4}/>)}
+      </svg>
+    </div>
+  )}
+  <a class="profile" href="/about/" aria-label={'About '+author.name}>
+    <span class="identity">
+      <span class="portrait">
+        <img width="54" height="54" alt="" src={author.avatar}/>
+        <svg viewBox="0 0 68 68" aria-hidden="true" fill="none" stroke="currentColor">
+          <circle cx="34" cy="34" r="31" opacity=".24"/>
+          <circle cx="34" cy="34" r="31" stroke-width="2" stroke-linecap="round" stroke-dasharray="46 14 3 35 45 14 3 35" transform="rotate(-73 34 34)"/>
+          <circle cx="34" cy="34" r="33.4" stroke-dasharray="1 4.25" opacity=".5"/>
+        </svg>
+      </span>
+      <span class="details">
+        <strong>{author.name}</strong>
+        <span>{author.title}</span>
+      </span>
+    </span>
+    <span class="about-link">{!compact && 'About me'} <Icon name="arrow" size={14}/></span>
+  </a>
+</aside>
+<style>
+  .byline {
+    --edge: color-mix(in srgb,var(--accent) 17%,var(--line));
+    --inset: clamp(13px,1.4vw,18px);
+    position:relative;
+    isolation:isolate;
+    border:1px solid var(--edge);
+    border-radius:12px;
+    background:radial-gradient(ellipse at left 30%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 73%),var(--panel);
+    box-shadow:inset 0 1px color-mix(in srgb,var(--accent) 6%,transparent);
+    padding:0 var(--inset);
+  }
+  .byline::before {
+    content:"";position:absolute;inset:0;z-index:-1;
+    border-radius:inherit;
+    background:radial-gradient(circle,var(--accent) .7px,transparent 1px) 0 0 / 6px 6px;
+    mask-image:linear-gradient(110deg,#000,transparent 49%);
+    opacity:.19;
+  }
+  .stamp,.identity,.stamp span,.about-link {display:flex;align-items:center}
+  .stamp {
+    justify-content:space-between;
+    padding-top:13px;
+    color:var(--accent);
+    font:600 .64rem/1.2 var(--mono);
+    letter-spacing:.15em;
+    text-transform:uppercase;
+  }
+  .stamp span::before {
+    content:"";width:3px;height:10px;transform:skewX(-24deg);
+    background:currentColor;box-shadow:5px 0 currentColor;
+    margin:0 13px 0 2px;
+  }
+  .stamp svg{opacity:.73}
+  .profile {display:block;color:var(--ink)}
+  .identity {gap:clamp(10px,1vw,14px);padding-block:12px}
+  .portrait{display:block;position:relative;flex:none;width:64px;aspect-ratio:1;color:var(--accent)}
+  .portrait img{display:block;position:absolute;inset:10%;width:80%;height:80%;object-fit:cover;background:white;border-radius:50%}
+  .portrait svg{position:absolute;inset:0;width:100%;height:100%}
+  .details {display:grid;gap:4px}
+  .details strong{font:800 1.42rem/1.25 var(--display);letter-spacing:.01em}
+  .details > span{font:500 .8rem/1.4 var(--sans);color:var(--muted)}
+  .about-link{justify-content:space-between;min-height:41px;font:500 .77rem/1.3 var(--mono)}
+  .about-link{border-top:1px solid var(--edge)}
+  .about-link :global(svg){color:var(--accent)}
+  .byline a:is(:hover,:focus-visible){color:var(--accent);text-decoration:none}
+  @media(prefers-reduced-motion:no-preference){
+    .portrait svg,.about-link :global(svg){transition:transform .32s ease}
+    .profile:is(:hover,:focus-visible) .portrait svg{transform:rotate(30deg)}
+    .profile:is(:hover,:focus-visible) .about-link :global(svg){transform:translateX(2px)}
+  }
+  .compact {display:none}
+  @media(max-width:1172px){
+    .portrait{width:52px}
+    .byline{--inset:12px}
+    .details > span{font-size:.75rem}
+  }
+  @media(max-width:1030px){
+    .compact{
+      display:flex;align-items:center;justify-content:space-between;
+      margin-top:20px;--inset:14px;border-radius:9px;
+    }
+    .profile{display:flex;align-items:center;justify-content:space-between;width:100%}
+    .about-link{border:0}
+    .identity{padding:10px 0;gap:11px}
+    .portrait{width:44px}
+    .details{gap:1px}
+    .details strong{font-size:1rem}
+  }
+</style>

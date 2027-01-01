@@ -1,6 +1,41 @@
 # Cyber Space Theme
 
 
+## NiNi Studio
+
+Use Node.js 22 or 24 and npm. Run `npm ci` once from this folder, then
+`npm run editor`. Open [NiNi Studio](http://127.0.0.1:4331/) in your browser.
+The editor listens on the loopback interface. Set `STUDIO_PORT` before starting
+to change the port. Press Ctrl+C in the terminal to quit.
+
+- Use **+ Note** for Markdown and **+ Post** for MDX. The title of a note
+  is optional. Select **Source** to edit the body directly. The fields in
+  **Properties** control the frontmatter. Dates are shown in Taiwan time.
+- Use **Visual** for normal formatting. Code blocks have a language field.
+  Press Ctrl+Enter to leave a code block. Custom MDX and HTML are kept as
+  editable source blocks. Use **Preview** to see them in the Astro layout.
+  Preview runs the site's code in a separate local copy. Only preview
+  trusted MDX, since imports and JavaScript expressions can run there.
+- Paste a screenshot, drop a file, or click **Upload files** (128 MB per
+  file). Select an inserted image to edit its alt text. **Browse files**
+  lists local uploads, files in the current image directory and shared
+  downloads. The usage counts check saved Markdown references.
+- Unfinished edits are automatically kept in this browser. Use **Save** or
+  Ctrl+S to write the file to disk. The diff button shows the destination
+  and changes. **History** loads a backup into the editor for review.
+- Notes start as drafts. **Ready for build** and **Save** include a note
+  in the next build. Note images are saved under `src/notes/images/` to
+  support Astro's content loader. The Markdown files and images are visible
+  in a public repository if you commit them, including drafts.
+- New posts stay in `.nini-studio/drafts/` until you choose **Add to blog**
+  and confirm the diff. Existing URLs stay unchanged when titles change.
+  Downloads go into `public/files/` when referenced by a build-ready document.
+  Public files stay public until removed. Nothing is pushed to GitHub by Studio.
+- The ignored `.nini-studio/` folder holds local post drafts, staged uploads,
+  backups and a temporary preview. Copy it separately when changing computers
+  if you need those files. Save in the browser before moving. Run
+  `npm run test:editor` for the file and Markdown regression checks.
+
 ## ✨ Custom Features
 
 This project includes some custom features to make content creation easier.
