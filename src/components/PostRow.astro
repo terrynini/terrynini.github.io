@@ -1,0 +1,15 @@
+---
+import {topicURL,type posts} from '../lib/posts';
+import Icon from './Icon.astro';
+interface Props{post: ReturnType<typeof posts>[number];compact?:boolean}
+const {post,compact}=Astro.props;
+---
+<li class:list={['post-row',{compact}]}>
+  <div class="row-meta">
+    <time datetime={post.date}>{post.date.replaceAll('-','.')}</time>
+    {post.tags.length>0 && <div class="post-topics">
+      {post.tags.map(tag=><a href={topicURL(tag)} data-topic={tag}>{tag}</a>)}
+    </div>}
+  </div>
+  <a href={post.url} class="row-title">{post.title}<Icon name="diagonal" size={16}/></a>
+</li>

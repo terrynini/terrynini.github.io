@@ -1,47 +1,35 @@
 ---
 import Layout from '../layouts/Layout.astro';
-
-const allPostsGlob = import.meta.glob('./posts/*.mdx', { eager: true });
-const allPosts = Object.values(allPostsGlob);
-
-const posts = allPosts.sort((a, b) => {
-  const dateDiff = new Date(b.frontmatter.publishDate).getTime() - new Date(a.frontmatter.publishDate).getTime();
-  if (dateDiff !== 0) {
-    return dateDiff;
-  }
-  return b.frontmatter.title.localeCompare(a.frontmatter.title);
-}).map(post => ({
-    title: post.frontmatter.title,
-    description: post.frontmatter.description || 'No description available.',
-    url: post.url,
-}));
+import Icon from '../components/Icon.astro';
+import PostRow from '../components/PostRow.astro';
+import {posts,topics,topicURL,excerpt,dateLabel} from '../lib/posts';
+import {getNotes} from '../lib/notes';
+const all=posts();
+const recent=(await getNotes()).slice(0,3);
 ---
-
-<Layout title="NiNi's Den">
-    <div class="article-page-wrapper">
-        <div class="container">
-            <header class="header">
-                <h1>NiNi's Den</h1>
-                    <p>A collection of personal logs, hands-on projects, and security insights from the field.</p>
-                    <p>Documenting the process, sharing the code, and exploring the depths of cybersecurity.</p>
-                </header>
-            <section class="latest-posts">
-                <h2>Latest Posts</h2>
-                <ul class="post-list">
-                    {
-                        posts.map((post) => (
-                            <li>
-                                <h2><a href={post.url}>{post.title}</a></h2>
-                                <p>{post.description}</p>
-                            </li>
-                        ))
-                    }
-                </ul>
-            </section>
-
-            <footer class="footer">
-                <p>&copy; 2025 NiNi. All rights reserved.</p>
-            </footer>
-        </div>
+<Layout>
+  <main class="wrap home">
+    <section class="hero">
+      <div class="eyebrow"><span></span> Security Researcher</div>
+      <h1>NiNi’s Den<span class="cursor">_</span></h1>
+    </section>
+    <div class="home-columns">
+      <section>
+        <div class="section-head"><h2>Latest posts</h2><a href="/archive/">Archive <Icon name="arrow" size={16}/></a></div>
+        <ul class="rows">{all.slice(0,8).map(post=><PostRow post={post}/>)}</ul>
+        <a class="more" href="/archive/">View all {all.length} posts <Icon name="arrow"/></a>
+      </section>
+      <aside>
+        <div class="section-head"><h2>Recent notes</h2><a href="/notes/">All notes <Icon name="arrow" size={16}/></a></div>
+        {recent.map(({entry,url})=><a class="mini-note" href={url}>
+          <div class="row-meta"><time>{dateLabel(entry.data.publishDate).replaceAll('-','.')}</time>{entry.data.draft&&<span>Draft</span>}</div>
+          {entry.data.title&&<h3>{entry.data.title}</h3>}
+          <p>{excerpt(entry.body)}</p>
+        </a>)}
+        {!recent.length&&<p>No notes yet.</p>}
+        <div class="section-head topic-heading"><h2>Topics</h2><a href="/tags/">All tags <Icon name="arrow" size={16}/></a></div>
+        <div class="tags">{topics(all).slice(0,6).map(t=><a href={topicURL(t.name)}>{t.name} <small>{t.count}</small></a>)}</div>
+      </aside>
     </div>
+  </main>
 </Layout>

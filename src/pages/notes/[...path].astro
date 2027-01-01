@@ -1,0 +1,113 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import AuthorHud from '../../components/AuthorHud.astro';
+import { author } from '../../config/author.js';
+import Giscus from '../../components/Giscus.astro';
+import NoteEntry from '../../components/NoteEntry.astro';
+import { getNotes, notesUrl, type Note } from '../../lib/notes';
+
+interface Props {
+  notes: Note[];
+  single?: boolean;
+  page?: number;
+  pages?: number;
+  newer?: string;
+  older?: string;
+}
+
+export async function getStaticPaths() {
+  const notes = await getNotes();
+  const pageSize = 20;
+
+  const pages = Math.max(1, Math.ceil(notes.length / pageSize));
+  const path = (page: number) => page > 1 ? `page/${page}/` : '';
+  const timeline = Array.from({ length: pages }, (_, index) => {
+    const page = index + 1;
+    return {
+      params: { path: path(page).slice(0, -1) || undefined },
+      props: {
+        notes: notes.slice(index * pageSize, page * pageSize),
+        page, pages,
+        newer: page > 1 ? notesUrl + path(page - 1) : undefined,
+        older: page < pages ? notesUrl + path(page + 1) : undefined,
+      },
+    };
+  });
+
+  return [
+    ...timeline,
+    ...notes.map(note => ({ params: { path: note.entry.id }, props: { notes: [note], single: true } })),
+  ];
+}
+
+const { notes, single, page = 1, pages = 1, newer, older } = Astro.props;
+const title = single ? notes[0].label : 'Notes' + (page > 1 ? ` · Page ${page}` : '');
+
+// Group the current page using the same local day as the time in each margin.
+const localDay = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Taipei', weekday: 'long', month: 'short', day: 'numeric', year: 'numeric',
+});
+const days = new Map<string, Note[]>();
+for (const note of notes) {
+  const day = localDay.format(note.entry.data.publishDate);
+  if (!days.has(day)) days.set(day, []);
+  days.get(day)!.push(note);
+}
+const DayHeading = single ? 'p' : 'h2';
+---
+
+<Layout title={title}>
+  <main class:list={['wrap',single?'story-grid':'reading']}>
+    <div class="reading-column notebook">
+      {single ? (
+        <a class="back" href={notesUrl}><Icon name="back" size={16}/> All notes</a>
+      ) : (
+        <header class="page-heading">
+          <h1>Notes</h1>
+          <p>Half-formed thoughts and working hypotheses from NiNi.</p>
+        </header>
+      )}
+      {notes.length===0 && <p>No notes yet.</p>}
+      {Array.from(days, ([day, entries]) => (
+        <div class="note-day">
+          <DayHeading class="note-date">{day}<span>UTC+8</span></DayHeading>
+          {single ? <NoteEntry note={entries[0]} single/> : (
+            <ul class="feed">{entries.map(note=><li><NoteEntry note={note}/></li>)}</ul>
+          )}
+        </div>
+      ))}
+      {single && (
+        <section id="comments" class="discussion" aria-labelledby="comments-heading">
+          <h2 id="comments-heading">Comments</h2>
+          {notes[0].entry.data.draft ? <p>Comments open when this note is published.</p> : <Giscus strict/>}
+        </section>
+      )}
+      {pages>1&&<nav class="pagination" aria-label="Notes pages">
+        <span>{newer&&<a href={newer} rel="prev">← Newer</a>}</span>
+        <span>{page} / {pages}</span>
+        <span>{older&&<a href={older} rel="next">Older →</a>}</span>
+      </nav>}
+    </div>
+    {single&&<div class="sidebar"><AuthorHud authorName={author.name} authorLink={author.link} avatarSrc={author.avatar} title={author.title}/></div>}
+  </main>
+  <script>
+    // Show previously reported totals without embedding an editor on each item.
+    function refreshCounts() {
+      for(const link of document.querySelectorAll<HTMLAnchorElement>('.comments-link[data-note]')) {
+        const badge=link.querySelector('span')!;
+        badge.textContent='';
+        try {
+          const entry=JSON.parse(localStorage.getItem('note-comments:'+link.pathname.replace(/\/$/,''))||'null');
+          if(entry&&Number.isSafeInteger(entry.count)&&Date.now()-entry.time<3600000){
+            badge.textContent='('+entry.count+')';
+            badge.title='Comments and replies at '+new Date(entry.time).toLocaleTimeString();
+          }
+        }catch{}
+      }
+    }
+    refreshCounts();
+    window.addEventListener('pageshow',refreshCounts);
+    window.addEventListener('storage',refreshCounts);
+  </script>
+</Layout>

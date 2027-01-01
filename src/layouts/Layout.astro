@@ -1,169 +1,101 @@
 ---
-interface Props {
-  title?: string;
-}
-
-const { title } = Astro.props;
-
 import '../styles/cyber-space-theme.css';
 import '../styles/light-theme.css';
+import Icon from '../components/Icon.astro';
+interface Props {title?:string}
+const {title}=Astro.props;
+const path=Astro.url.pathname;
+const primary=[['Home','/'],['Notes','/notes/'],['Archive','/archive/'],['About','/about/']];
+const active=path.startsWith('/posts/') || path.startsWith('/tags/') ? '/archive/' : path;
+const themes=[['blue','Blue'],['purple','Purple'],['red','Red'],['light','Light']];
 ---
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/png" href="/favicon.png" />
-		<meta name="generator" content={Astro.generator} />
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-LDDD7SCT3E"></script>
+  <head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="icon" type="image/png" href="/favicon.png"/>
+    <meta name="generator" content={Astro.generator}/>
+    <title>{title ? title + " | NiNi's Den" : "NiNi's Den · Security Research"}</title>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-LDDD7SCT3E"></script>
         <script>
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
             gtag('config', 'G-LDDD7SCT3E');
         </script>
-		<title>{title ? `${title} | NiNi's Den. CyberSec Blog` : "NiNi's Den. CyberSec Blog"}</title>
-	</head>
-	<body style="margin: 0; padding-top: 60px;">
-        <script is:inline>
-            const savedTheme = localStorage.getItem('theme');
-            if (savedTheme) {
-                document.body.classList.add(savedTheme);
-                document.documentElement.dataset.theme = (savedTheme === 'theme-light') ? 'github-light' : 'poimandres';
-            } else {
-                document.body.classList.add('theme-light');
-                localStorage.setItem('theme', 'theme-light');
-                document.documentElement.dataset.theme = 'github-light';
+  </head>
+  <body id="top">
+    <script is:inline>
+      (() => {
+        const codes = {blue:'tokyo-night', purple:'laserwave', red:'red', light:'github-light'};
+        function change(name) {
+          if (!Object.hasOwn(codes,name)) name='blue';
+          const body = document.body;
+          body.classList.remove(...Object.keys(codes).map(c=>'theme-'+c));
+          body.classList.add('theme-'+name);
+          document.documentElement.dataset.theme = codes[name];
+          try { localStorage.setItem('theme','theme-'+name); } catch {}
+          document.querySelectorAll('[data-palette]').forEach(b=>b.setAttribute('aria-pressed',String(name===b.dataset.palette)));
+        }
+        let name;
+        try {name=localStorage.getItem('theme')?.replace('theme-','');} catch {}
+        change(name || (matchMedia('(prefers-color-scheme: light)').matches?'light':'blue'));
+        document.addEventListener('DOMContentLoaded',()=>{
+          const panel=document.getElementById('palette');
+          panel.querySelectorAll('[data-palette]').forEach(b=>{
+            b.setAttribute('aria-pressed',String(document.body.classList.contains('theme-'+b.dataset.palette)));
+            b.onclick=()=>{change(b.dataset.palette);panel.open=false;panel.querySelector('summary').focus()};
+          });
+          document.addEventListener('click',e=>{if(!panel.contains(e.target)) panel.open=false});
+          document.addEventListener('keydown',e=>{
+            if(e.key==='Escape') panel.open=false;
+            if(e.key==='/' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.closest('input,textarea,[contenteditable]')){
+              e.preventDefault();location.href='/search/';
             }
-            window.MathJax = {
-                tex: {
-                    inlineMath: [['$', '$']],
-                    displayMath: [['$$', '$$']]
-                }
-            };
-        </script>
-        <script type="text/javascript" id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.min.js"></script>
-        <button id="theme-toggle" class="theme-toggle-btn">
-            切換主題
-        </button>
-		<nav class="main-nav">
-			<ul class="main-nav-list">
-                <li class="main-nav-item"><a href="/" class="main-nav-link">Home</a></li>
-                <li class="main-nav-item"><a href="/about" class="main-nav-link">About</a></li>
-            </ul>
-        </nav>
-        <a href="/rss.xml" class="rss-fab glitchable" aria-label="RSS feed">RSS</a>
-		<slot />
-		<svg xmlns="http://www.w3.org/2000/svg" version="1.1" style="position: absolute; top: -9999px; left: -9999px;">
-			<defs>
-				<filter id="dist-01">
-					<feTurbulence id="turbulence" baseFrequency="0.02" numOctaves="8" result="noise" seed="0"/>
-					<feConvolveMatrix in="noise" order="3" result="snoise"
-					kernelMatrix="
-						0  -1   0
-						-1   5  -1
-						0  -1   0    
-					"/>
-					<feDisplacementMap id="displacement" in="SourceGraphic" in2="snoise" scale="6" />
-				</filter>
-				<filter id="dist-02">
-					<feTurbulence id="turbulence" baseFrequency="0.2" numOctaves="8" result="noise" seed="1"/>
-					<feConvolveMatrix in="noise" order="3" result="snoise"
-					kernelMatrix="
-						0  -1   0
-						-1   5  -1
-						0  -1   0    
-					"/>
-					<feDisplacementMap id="displacement" in="SourceGraphic" in2="snoise" scale="6" />
-				</filter>
-				<filter id="dist-03">
-					<feTurbulence id="turbulence" baseFrequency="0.01" numOctaves="6" result="noise" seed="2"/>
-					<feConvolveMatrix in="noise" order="3" result="snoise"
-					kernelMatrix="
-						0  -1   0
-						-1   5  -1
-						0  -1   0    
-					"/>
-					<feDisplacementMap id="displacement" in="SourceGraphic" in2="snoise" scale="6" />
-				</filter>
-				<filter id="dist-04">
-					<feTurbulence id="turbulence" baseFrequency="0.01" numOctaves="6" result="noise" seed="2" type="fractalNoise"/>
-					<feDisplacementMap id="displacement" in="SourceGraphic" in2="noise" scale="6" />
-				</filter>
-                <!-- Additional Glitch Filters for more variety -->
-                <filter id="dist-05">
-                    <feTurbulence baseFrequency="0.05" numOctaves="4" result="noise" seed="3"/>
-                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="10" />
-                </filter>
-                <filter id="dist-06">
-                    <feTurbulence baseFrequency="0.1" numOctaves="2" result="noise" seed="4"/>
-                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="8" />
-                </filter>
-                <filter id="dist-07">
-                    <feTurbulence baseFrequency="0.03" numOctaves="6" result="noise" seed="5" type="fractalNoise"/>
-                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="12" />
-                </filter>
-                <filter id="dist-08">
-                    <feTurbulence baseFrequency="0.08" numOctaves="3" result="noise" seed="6"/>
-                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" />
-                </filter>
-			</defs> 
-		</svg>
-        <script is:inline>
-            document.addEventListener('DOMContentLoaded', () => {
-                const glitchableElements = document.querySelectorAll('.glitchable');
-                const filters = ['dist-01', 'dist-02', 'dist-03', 'dist-04', 'dist-05', 'dist-06', 'dist-07', 'dist-08'];
-
-                glitchableElements.forEach(el => {
-                    function applyGlitch() {
-                        const randomFilterId = filters[Math.floor(Math.random() * filters.length)];
-                        const glitchDuration = 0.08//Math.random() * (0.1 - 0.05) + 0.05; // Glitch lasts between 0.05 and 0.1 seconds
-                        const delayBeforeNextGlitch = Math.random() * (6 - 3) + 3; // Next glitch in 0.5 to 2 seconds
-
-                        el.style.filter = `url(#${randomFilterId})`;
-
-                        setTimeout(() => {
-                            el.style.filter = 'none';
-                            setTimeout(applyGlitch, delayBeforeNextGlitch * 1000);
-                        }, glitchDuration * 1000);
-                    }
-
-                    setTimeout(applyGlitch, Math.random() * 3000);
-                });
-
-                // Theme switching logic
-                const themeToggleBtn = document.getElementById('theme-toggle');
-                const body = document.body;
-
-                function toggleTheme() {
-                    let newThemeClass = '';
-                    let newExpressiveCodeTheme = '';
-
-                    if (body.classList.contains('theme-red')) {
-                        newThemeClass = 'theme-purple';
-                        newExpressiveCodeTheme = 'laserwave';
-                    } else if (body.classList.contains('theme-purple')) {
-                        newThemeClass = 'theme-blue';
-                        newExpressiveCodeTheme = 'tokyo-night';
-                    } else if (body.classList.contains('theme-blue')) {
-                        newThemeClass = 'theme-light';
-                        newExpressiveCodeTheme = 'github-dark-default';
-                    } else {
-                        newThemeClass = 'theme-red';
-                        newExpressiveCodeTheme = 'red';
-                    }
-
-                    body.classList.remove('theme-red', 'theme-purple', 'theme-blue', 'theme-light');
-                    body.classList.add(newThemeClass);
-                    localStorage.setItem('theme', newThemeClass);
-                    document.documentElement.dataset.theme = newExpressiveCodeTheme;
-                }
-
-                if (themeToggleBtn) {
-                    themeToggleBtn.addEventListener('click', toggleTheme);
-                }
-            });
-        </script>
-        <script src={import.meta.env.BASE_URL + 'scripts/persistentHudNote.js'}></script>
-	</body>
+          });
+        });
+      })();
+      window.MathJax = {tex:{inlineMath:[['$','$'],['\\(','\\)']]}};
+    </script>
+    <script is:inline id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.min.js"></script>
+    <header class="site-head">
+      <div class="wrap navline">
+        <a class="wordmark" href="/" aria-label="NiNi's Den home">NiNi</a>
+        <nav aria-label="Main">{primary.map(([label,url])=><a href={url} aria-current={(url==='/'?active==='/':active.startsWith(url))?'page':undefined}>{label}</a>)}</nav>
+        <div class="utilities">
+          <a href="/search/" class="tool" title="Search (/)" aria-label="Search" aria-current={path==='/search/'?'page':undefined}><Icon name="search" size={19}/></a>
+          <details id="palette">
+            <summary class="tool" title="Theme" aria-label="Theme"><Icon name="theme"/><Icon name="down" size={12}/></summary>
+            <div class="picker">
+              {themes.map(([id,label])=><button data-palette={id}><i></i>{label}</button>)}
+            </div>
+          </details>
+        </div>
+      </div>
+    </header>
+    <slot/>
+    <footer class="site-foot wrap">
+      <span>© {new Date().getFullYear()} NiNi</span>
+      <a href="/tags/">Tags</a>
+      {!path.startsWith('/notes/') && <a href="/rss.xml"><Icon name="rss" size={14}/> RSS</a>}
+      <a href="#top" aria-label="Back to top">↑ Top</a>
+    </footer>
+    <dialog id="zoom" aria-label="Expanded image">
+      <button aria-label="Close image"><Icon name="close" size={24}/></button><img alt=""/>
+    </dialog>
+    <script>
+      const zoom=document.querySelector<HTMLDialogElement>('#zoom')!;
+      const image=zoom.querySelector('img')!;
+      for (const img of document.querySelectorAll<HTMLImageElement>('.prose img, .note-body img')) {
+        if(img.closest('a,button')) continue;
+        img.tabIndex=0;
+        img.setAttribute('role','button');
+        img.setAttribute('aria-label','Enlarge image '+img.alt);
+        img.onclick=()=>{image.src=img.currentSrc||img.src;image.alt=img.alt;zoom.showModal()};
+        img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}};
+      }
+      zoom.onclick=()=>zoom.close();
+    </script>
+  </body>
 </html>

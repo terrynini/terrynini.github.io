@@ -3,141 +3,74 @@ import Layout from './Layout.astro';
 import ArticleOutline from '../components/ArticleOutline.astro';
 import AuthorHud from '../components/AuthorHud.astro';
 import { author } from '../config/author.js';
-import Giscus from '../components/Giscus.astro'; 
+import Giscus from '../components/Giscus.astro';
 import Copyright from '../components/Copyright.astro';
-import Donate from '../components/Donate.astro';
-
-const { title, publishDate, category } = Astro.props.frontmatter;
-const { headings } = Astro.props;
-
-const formattedPublishDate = new Date(publishDate).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'Asia/Taipei'
-});
-
+import {cleanTitle, dateLabel, posts, topicURL} from '../lib/posts';
+import {postTopics} from '../lib/topics';
+import Icon from '../components/Icon.astro';
+const { frontmatter,headings=[] }=Astro.props;
+const {title,publishDate}=frontmatter;
+const tags=postTopics(frontmatter);
+const others=posts().filter(p=>p.original!==title);
+// Prefer posts with more topics in common, keeping newest first on ties.
+const related=others
+  .map(post=>({post,shared:post.tags.filter(tag=>tags.includes(tag)).length}))
+  .filter(match=>match.shared>0)
+  .sort((a,b)=>b.shared-a.shared)
+  .slice(0,3)
+  .map(match=>match.post);
+const recommendations=related.length?related:others.slice(0,3);
 ---
-
 <Layout title={title}>
-    <div class="article-page-wrapper">
-        <AuthorHud 
-            authorName={author.name} 
-            authorLink={author.link}
-            avatarSrc={author.avatar}
-            title={author.title}
-        />
-
-        <div class="container">
-            <article class="post-content">
-                <h1>{title}</h1>
-                <p class="post-meta">Published: {formattedPublishDate} (Taiwan Time) | Category: {category}</p>
-                <slot />
-                <Copyright frontmatter={Astro.props.frontmatter} url={Astro.url} />
-            </article>
-        </div>
-        <Donate />
-        <Giscus />
-        <ArticleOutline headings={headings} />
+  <progress id="read-progress" aria-label="Reading progress" max="1" value="0"></progress>
+  <main class="wrap story-grid">
+    <div class="reading-column">
+      <article>
+        <header class="article-head">
+          <a class="back" href="/archive/"><Icon name="back" size={16}/> Archive</a>
+          <h1>{cleanTitle(title)}</h1>
+          <div class="row-meta">
+            <time datetime={new Date(publishDate).toISOString()}>{dateLabel(publishDate).replaceAll('-','.')}</time>
+            {tags.map(tag=><a href={topicURL(tag)}>{tag}</a>)}
+            <span id="read-time"></span>
+          </div>
+        </header>
+        <ArticleOutline headings={headings} mobile/>
+        <div class="prose post-content"><slot/></div>
+        <Copyright frontmatter={frontmatter} url={Astro.url}/>
+      </article>
+      {recommendations.length>0 && <section class="more-reading">
+        <h2>{related.length?'Related posts':'More posts'}</h2>
+        {recommendations.map(p=><a href={p.url}>{p.title}<Icon name="diagonal" size={15}/></a>)}
+      </section>}
+      <section id="comments" class="discussion">
+        <h2>Comments</h2>
+        <Giscus/>
+      </section>
     </div>
-
-    <div id="persistent-notes-overlay"></div>
-
-    <script is:inline src={import.meta.env.BASE_URL + 'scripts/giscus.js'}></script>
-
-    <script is:inline>
-        document.addEventListener('DOMContentLoaded', () => {
-            const highlightElements = document.querySelectorAll('.persistent-highlight');
-            const notesOverlay = document.getElementById('persistent-notes-overlay');
-            const containerElement = document.querySelector('.container');
-
-            const positionNotes = () => {
-                notesOverlay.innerHTML = ''; 
-                if (!containerElement) return; 
-
-                
-                if (window.innerWidth > 1024) {
-                    const containerRect = containerElement.getBoundingClientRect();
-                    const noteWidth = 220; 
-                    const margin = 60; 
-
-                    highlightElements.forEach(highlightEl => {
-                        const noteId = highlightEl.dataset.noteId;
-                        const noteText = highlightEl.dataset.noteText; 
-
-                        const rect = highlightEl.getBoundingClientRect();
-
-                        const noteDiv = document.createElement('div');
-                        noteDiv.className = 'persistent-note-item';
-                        noteDiv.setAttribute('data-note-id', noteId);
-                        noteDiv.innerHTML = `<p>${noteText}</p>`;
-
-                        
-                        noteDiv.style.position = 'absolute'; 
-                        noteDiv.style.top = `${rect.top}px`; 
-                        noteDiv.style.left = `${containerRect.left - noteWidth - margin}px`; 
-                        noteDiv.style.width = `${noteWidth}px`;
-
-                        notesOverlay.appendChild(noteDiv);
-
-                        
-                        highlightEl.addEventListener('mouseenter', () => {
-                            noteDiv.classList.add('sci-fi-active');
-                        });
-                        highlightEl.addEventListener('mouseleave', () => {
-                            noteDiv.classList.remove('sci-fi-active');
-                        });
-
-                        
-                        noteDiv.addEventListener('mouseenter', () => {
-                            highlightEl.classList.add('highlight-active');
-                        });
-                        noteDiv.addEventListener('mouseleave', () => {
-                            highlightEl.classList.remove('highlight-active');
-                        });
-                    });
-                }
-            };
-
-            
-            positionNotes();
-
-            
-            window.addEventListener('scroll', positionNotes);
-            window.addEventListener('resize', positionNotes);
-        });
-    </script>
-
-    <style is:inline>
-        
-        .post-content img {
-            max-width: 100%;
-            height: auto;
-            display: block; 
-            margin: 0 auto; 
-        }
-
-        
-
-        #persistent-notes-overlay {
-            position: fixed; 
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            pointer-events: none; 
-            z-index: 5; 
-        }
-
-        @media (max-width: 1200px) {
-            #persistent-notes-overlay {
-                display: none; 
-            }
-        }
-
-        .persistent-note-item {
-            pointer-events: auto; 
-            
-        }
-    </style>
+    <div class="sidebar">
+      <AuthorHud authorName={author.name} authorLink={author.link} avatarSrc={author.avatar} title={author.title}/>
+      <ArticleOutline headings={headings}/>
+    </div>
+  </main>
+  <script>
+    const content=document.querySelector<HTMLElement>('.post-content')!;
+    const units=content.innerText.match(/[\p{Script=Han}]|[a-zA-Z0-9_]+/gu)?.length||0;
+    document.getElementById('read-time')!.textContent=Math.max(1,Math.ceil(units/230))+' min read';
+    for (const table of content.querySelectorAll('table')){
+      const wrap=document.createElement('div');wrap.className='table-scroll';wrap.tabIndex=0;
+      table.before(wrap);wrap.append(table);
+    }
+    for(const el of content.querySelectorAll<HTMLElement>('.persistent-highlight')){
+      const note=document.createElement('aside');
+      note.className='margin-note';
+      note.textContent=el.dataset.noteText||'';
+      const ref=el.closest('p')||el;
+      ref.after(note);
+      for (const node of [el,note]){
+        node.onmouseenter=()=>{note.classList.add('lit');el.classList.add('lit')};
+        node.onmouseleave=()=>{note.classList.remove('lit');el.classList.remove('lit')};
+      }
+    }
+  </script>
 </Layout>

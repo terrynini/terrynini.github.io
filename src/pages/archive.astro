@@ -1,0 +1,54 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PostRow from '../components/PostRow.astro';
+import {posts,topics,topicURL} from '../lib/posts';
+const all=posts();
+const years=[...new Set(all.map(p=>p.date.slice(0,4)))];
+---
+<Layout title="Archive">
+  <main class="wrap reading">
+    <header class="page-heading"><h1>Archive</h1><p id="total" aria-live="polite">{all.length} posts</p></header>
+    <nav class="tags filters" aria-label="Filter by topic">
+      <a href="/archive/" data-topic="">All</a>
+      {topics(all).map(t=><a href={topicURL(t.name)} data-topic={t.name}>{t.name} <small>{t.count}</small></a>)}
+    </nav>
+    {years.map(year=><section class="year">
+      <h2>{year}</h2>
+      <ul class="rows">{all.filter(p=>p.date.startsWith(year)).map(post=><PostRow post={post} compact/>)}</ul>
+    </section>)}
+  </main>
+  <script>
+    import {canonicalTopic} from '../lib/topics';
+    const links=[...document.querySelectorAll<HTMLAnchorElement>('.filters a')];
+    const years=Array.from(document.querySelectorAll<HTMLElement>('.year'), section=>({
+      section,
+      rows:Array.from(section.querySelectorAll<HTMLElement>('.post-row'), row=>({
+        row,
+        tags:Array.from(row.querySelectorAll<HTMLAnchorElement>('[data-topic]'), link=>link.dataset.topic)
+      }))
+    }));
+    function filter(){
+      const value=canonicalTopic(new URLSearchParams(location.search).get('topic')||'');
+      const current=links.find(a=>a.dataset.topic===value)||links[0];
+      const selected=current.dataset.topic;
+      links.forEach(a=>a===current?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+      let count=0;
+      for (const {section,rows} of years){
+        let visible=0;
+        for (const {row,tags} of rows){
+          row.hidden=!!selected && !tags.includes(selected);
+          if(!row.hidden) visible++;
+        }
+        count+=visible;
+        section.hidden=!visible;
+      }
+      document.getElementById('total')!.textContent=count+(count===1?' post':' posts');
+    }
+    links.forEach(a=>a.addEventListener('click',e=>{
+      if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;
+      e.preventDefault();history.pushState(null,'',a.href);filter();
+    }));
+    window.addEventListener('popstate',filter);
+    filter();
+  </script>
+</Layout>

@@ -1,20 +1,39 @@
 ---
-const { headings } = Astro.props;
+interface Props {headings:{slug:string;text:string;depth:number}[]; mobile?:boolean}
+const {headings,mobile}=Astro.props;
+const Box=mobile?'details':'div';
+const Caption=mobile?'summary':'h2';
 ---
-
-<aside class="article-outline-hud" data-augmented-ui="tl-clip tr-clip br-clip bl-clip border">
-    <div class="article-outline-hud-content glitchable">
-        <h2>文章大綱</h2>
-        <nav>
-            <ul>
-                {
-                    headings.map((heading) => (
-                        <li>
-                            <a href={`#${heading.slug}`}>{heading.text}</a>
-                        </li>
-                    ))
-                }
-            </ul>
-        </nav>
-    </div>
-</aside>
+{headings.length>0&&<Box class:list={['outline',{'mobile-outline':mobile}]}>
+  <Caption>On this page</Caption>
+  <nav aria-label="Article contents">
+    {headings.map(h=><a href={'#'+h.slug} style={'--level:'+Math.max(0,h.depth-2)}>{h.text}</a>)}
+  </nav>
+</Box>}
+<script>
+  const links=Array.from(document.querySelectorAll<HTMLAnchorElement>('.sidebar .outline a'));
+  const targets=links.map(a=>document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  const progress=document.querySelector<HTMLProgressElement>('#read-progress');
+  const article=document.querySelector('article')!;
+  let selected=-1;
+  function updateProgress(){
+    const box=article.getBoundingClientRect();
+    if(progress)progress.value=Math.min(1,Math.max(0,(90-box.top)/Math.max(1,box.height-window.innerHeight+90)));
+    let index=-1;
+    targets.forEach((t,i)=>{if(t&&t.getBoundingClientRect().top<=115)index=i});
+    if(selected===index)return;
+    links[selected]?.removeAttribute('aria-current');
+    selected=index;
+    const link=links[index];
+    if(link){
+      link.setAttribute('aria-current','location');
+      const nav=link.parentElement!;
+      if(link.offsetTop<nav.scrollTop||link.offsetTop+link.offsetHeight>nav.scrollTop+nav.clientHeight)
+        nav.scrollTop=link.offsetTop-nav.clientHeight/3;
+    }
+  }
+  updateProgress();
+  window.addEventListener('scroll',updateProgress,{passive:true});
+  window.addEventListener('resize',updateProgress);
+  document.querySelectorAll('.mobile-outline a').forEach(a=>a.addEventListener('click',()=>a.closest('details')!.open=false));
+</script>

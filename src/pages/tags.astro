@@ -1,0 +1,11 @@
+---
+import Layout from '../layouts/Layout.astro';
+import {topics,topicURL} from '../lib/posts';
+---
+<Layout title="Tags">
+  <main class="wrap reading">
+    <header class="page-heading"><h1>Tags</h1></header>
+    <h2>Post topics</h2>
+    <div class="tags">{topics().map(t=><a href={topicURL(t.name)}>{t.name}<small>{t.count}</small></a>)}</div>
+  </main>
+</Layout>

@@ -29,7 +29,7 @@ if (!fs.existsSync(postFilePath)) {
 title: "${title}"
 description: ""
 publishDate: "${date}"
-category: ""
+tags: []
 layout: "../../layouts/ArticleLayout.astro"
 ---
 

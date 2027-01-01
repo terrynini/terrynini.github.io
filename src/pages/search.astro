@@ -1,0 +1,66 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import {posts,dateLabel} from '../lib/posts';
+import {getNotes} from '../lib/notes';
+import { education } from '../config/education';
+const files=import.meta.glob<string>('./posts/*.mdx',{query:'?raw',import:'default',eager:true});
+const plain=(source:string)=>source.replace(/^---\r?\n[\s\S]+?\r?\n---/,'')
+  .replace(/\{\/\*[\s\S]*?\*\/\}/g,'').replace(/^import .+$/gm,'').replace(/<!--[\s\S]*?-->/g,'').replace(/<[^<>]{1,300}>/g,' ')
+  .replace(/!\[.*?\]\(.*?\)/g,'').replace(/\[(.*?)\]\([^)]*\)/g,'$1').replace(/\s+/g,' ').trim();
+const educationSummary=education.map(e=>e.zh).join(' · ');
+const docs=[
+  {title:'Education · 學歷',url:'/about/#education',info:'About',date:'',summary:educationSummary,
+    text:education.map(e=>[e.zh,e.zh.replaceAll(' ',''),e.aliases,e.degree,e.school].join(' ')).join(' ')},
+  ...posts().map(p=>({title:p.title,url:p.url,info:p.tags.join(' · ')||'Article',date:p.date,
+    text:plain(files['.'+decodeURI(p.url.slice(0,-1))+'.mdx']||'')})),
+  ...(await getNotes()).map(n=>({title:n.label,url:n.url,info:n.entry.data.draft?'Note (draft)':'Note',
+    date:dateLabel(n.entry.data.publishDate),text:plain(n.entry.body||'')}))
+].sort((a,b)=>b.date.localeCompare(a.date));
+---
+<Layout title="Search">
+  <main class="wrap reading">
+    <header class="page-heading"><h1>Search</h1><p>Articles, notes, and education</p></header>
+    <form role="search" class="query"><Icon name="search" size={22}/><input type="search" placeholder="Search titles, topics, and text" name="q" autofocus aria-label="Search articles, notes, and education" /></form>
+    <p id="matches" aria-live="polite"></p>
+    <ul class="rows" id="results"></ul>
+    <noscript>Search needs JavaScript. Browse the <a href="/archive/">archive</a> instead.</noscript>
+  </main>
+  <script is:inline type="application/json" id="documents" set:html={JSON.stringify(docs).replace(/</g,'\\u003c')}></script>
+  <script>
+    type DocumentEntry={title:string;info:string;url:string;date:string;text:string;summary?:string};
+    const docs:DocumentEntry[]=JSON.parse(document.getElementById('documents')!.textContent!);
+    const input=document.querySelector<HTMLInputElement>('.query input')!;
+    const status=document.getElementById('matches')!;
+    const results=document.getElementById('results')!;
+    input.value=new URLSearchParams(location.search).get('q')||'';
+    function update(){
+      const query=input.value.trim();
+      const terms=query.toLowerCase().split(/\s+/);
+      const matches=docs.filter(d=>{
+        const s=[d.title,d.info,d.date,d.text].join(' ').toLowerCase();
+        return terms.every(t=>s.includes(t));
+      }).sort((a,b)=>Number(b.title.toLowerCase().includes(terms[0]))-Number(a.title.toLowerCase().includes(terms[0])));
+      status.textContent=query ? matches.length===0?'No matches. Try a shorter term.':matches.length+' result'+(matches.length===1?'':'s') : 'Recent entries';
+      results.replaceChildren();
+      for (const d of query?matches:matches.slice(0,8)){
+        const row=document.createElement('li');
+        row.className='post-row';
+        const meta=document.createElement('div');meta.className='row-meta';meta.textContent=[d.date,d.info].filter(Boolean).join('  ·  ');
+        const link=document.createElement('a');link.className='row-title';link.href=d.url;link.textContent=d.title;
+        row.append(meta,link);
+        const index=d.text.toLowerCase().indexOf(terms[0]);
+        if(query&&(d.summary||index>=0)){
+          const p=document.createElement('p'),start=Math.max(0,index-32);
+          p.textContent=d.summary||((start?'…':'')+d.text.slice(start,start+120)+(d.text.length>start+120?'…':''));
+          row.append(p);
+        }
+        results.append(row);
+      }
+    }
+    input.addEventListener('input',()=>{
+      history.replaceState(null,'',input.value?'?q='+encodeURIComponent(input.value):location.pathname);update();
+    });
+    update();
+  </script>
+</Layout>

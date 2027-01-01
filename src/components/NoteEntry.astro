@@ -1,0 +1,38 @@
+---
+import Icon from './Icon.astro';
+import { render } from 'astro:content';
+import type { Note } from '../lib/notes';
+
+interface Props {
+  note: Note;
+  single?: boolean;
+}
+
+const { note: { entry, url, parent, replies, label }, single } = Astro.props;
+const { title, publishDate, draft } = entry.data;
+const { Content } = await render(entry);
+const clock = publishDate.toLocaleTimeString('en-GB', {
+  timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+});
+---
+
+<article class:list={['note',{'single-note':single}]}>
+  <div class="note-meta">
+    <a href={url} aria-label={`Permalink to ${label}, ${clock} Taiwan time`}>
+      <time datetime={publishDate.toISOString()}>{clock}</time>
+    </a>
+    {draft&&<strong>Draft</strong>}
+  </div>
+  <div class="note-copy">
+    {single ? <h1 class:list={{'sr-only':!title}}>{title||label}</h1>
+      : title && <h3><a href={url}>{title}</a></h3>}
+    {parent&&<p class="thread">↳ In reply to <a href={parent.url}>{parent.title}</a></p>}
+    <div class="note-body prose"><Content/></div>
+    {replies.map(reply=><p class="thread">↳ Follow-up <a href={reply.url}>{reply.title}</a></p>)}
+    {!single&&<footer>
+      <a class="comments-link" data-note={draft?undefined:entry.id} href={url+'#comments'} aria-label={'Comments on '+label}>
+        <Icon name="bubble" size={16}/> Comments<span></span>
+      </a>
+    </footer>}
+  </div>
+</article>

@@ -47,7 +47,7 @@ export default defineConfig({
       }
     }),
     expressiveCode({
-      themes: ['github-dark-default', 'red', 'laserwave', 'tokyo-night']
+      themes: ['github-light', 'github-dark-default', 'red', 'laserwave', 'tokyo-night']
     }),
     mdx({
       remarkPlugins: [addAugmentedImageImport],
